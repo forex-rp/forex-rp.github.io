@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Forex RP | FiveM Server</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" type="image/gif" href="logo.gif">
+</head>
+<body>
+        <div class="bg-palms" aria-hidden="true">
+        <svg class="palm palm-left" viewBox="0 0 300 400" fill="none" xmlns="http://w3.org">
+            <path d="M55 400 C65 300, 85 210, 115 130" stroke="#0c2444" stroke-width="14" stroke-linecap="round"/>
+            <path d="M115 130 C70 95, 25 110, 0 145 C35 125, 75 120, 115 130 Z" fill="#0e2c52"/>
+            <path d="M115 130 C55 125, 15 165, 5 215 C35 175, 75 150, 115 130 Z" fill="#0b2240"/>
+            <path d="M115 130 C95 75, 55 45, 15 55 C55 65, 85 95, 115 130 Z" fill="#10335e"/>
+            <path d="M115 130 C145 70, 195 55, 240 80 C195 75, 155 95, 115 130 Z" fill="#0e2c52"/>
+            <path d="M115 130 C165 110, 215 135, 245 180 C205 150, 160 135, 115 130 Z" fill="#0b2240"/>
+            <path d="M115 130 C145 155, 165 195, 165 240 C150 200, 135 165, 115 130 Z" fill="#081a33"/>
+        </svg>
+        <svg class="palm palm-right" viewBox="0 0 300 400" fill="none" xmlns="http://w3.org">
+            <path d="M245 400 C235 300, 215 210, 185 130" stroke="#0c2444" stroke-width="14" stroke-linecap="round"/>
+            <path d="M185 130 C230 95, 275 110, 300 145 C265 125, 225 120, 185 130 Z" fill="#0e2c52"/>
+            <path d="M185 130 C245 125, 285 165, 295 215 C265 175, 225 150, 185 130 Z" fill="#0b2240"/>
+            <path d="M185 130 C205 75, 245 45, 285 55 C245 65, 215 95, 185 130 Z" fill="#10335e"/>
+            <path d="M185 130 C155 70, 105 55, 60 80 C105 75, 145 95, 185 130 Z" fill="#0e2c52"/>
+            <path d="M185 130 C135 110, 85 135, 55 180 C95 150, 140 135, 185 130 Z" fill="#0b2240"/>
+            <path d="M185 130 C155 155, 135 195, 135 240 C150 200, 165 165, 185 130 Z" fill="#081a33"/>
+        </svg>
+    </div>
+    <nav class="navbar">
+        <a href="#" class="logo" onclick="showPage('domu', document.querySelector('.nav-item')); return false;">
+            <img src="logo.gif" alt="Forex RP Logo" class="nav-logo" onerror="this.style.display='none'">
+            <span>FOREX <span class="ice-text">RP</span></span>
+        </a>
+        <div class="nav-links">
+            <a href="#" class="nav-item active" onclick="showPage('domu', this); return false;">Domů</a>
+            <a href="#" class="nav-item" onclick="showPage('pravidla', this); return false;">Pravidla</a>
+            <a href="#" class="nav-item" onclick="showPage('ateam', this); return false;">A-Team</a>
+        </div>
+    </nav>
+
+    <header id="domu" class="hero page-section active">
+        <div class="hero-banner-wrap" id="banner-wrap">
+            <img src="banner.gif" alt="Forex RP Banner" class="hero-banner" onerror="document.getElementById('banner-wrap').style.display='none'; document.getElementById('hero-logo-img').style.marginTop='0';">
+        </div>
+        <img src="logo.gif" id="hero-logo-img" alt="Forex RP" class="hero-logo" onerror="this.style.display='none'">
+
+        <h1>Vítej na <span>Forex RP</span></h1>
+        <p>Český a slovenský FiveM server zaměřený na kvalitní roleplay a aktivní komunitu.</p>
+        
+        <div class="status-box">
+            <div class="status-item">
+                <span class="label">Stav serveru</span>
+                <span id="server-status" class="value">Načítám...</span>
+            </div>
+            <div class="status-item">
+                <span class="label">Hráči ve hře</span>
+                <span id="server-players" class="value">- / -</span>
+            </div>
+            <div class="status-item">
+                <span class="label">Online na Discordu</span>
+                <span id="discord-online" class="value">-</span>
+            </div>
+        </div>
+
+        <div class="buttons">
+            <a href="fivem://connect/85.239.155.118:30120" class="btn primary">🚀 Připojit se na server</a>
+            <a href="https://discord.gg" target="_blank" class="btn discord">💬 Připojit se na Discord</a>
+        </div>
+
+        <div class="f8-box" onclick="copyF8()">
+            <span class="f8-label">F8 Connect (klikni pro zkopírování):</span>
+            <code id="f8-cmd">connect 85.239.155.118:30120</code>
+            <span id="f8-copied" class="f8-copied">✅ Zkopírováno!</span>
+        </div>
+    </header>
+
+    <section id="pravidla" class="section page-section">
+        <h2>Pravidla serveru</h2>
+
+        <div class="rules-filter">
+            <button class="filter-btn active" onclick="filterRules('all', this)">Všechna pravidla</button>
+            <button class="filter-btn" onclick="filterRules('vseobecna', this)">Všeobecná</button>
+            <button class="filter-btn" onclick="filterRules('vedeni', this)">Práva vedení</button>
+            <button class="filter-btn" onclick="filterRules('terminologie', this)">RP pojmy a příkazy</button>
+            <button class="filter-btn" onclick="filterRules('prohresky', this)">Porušení RP</button>
+            <button class="filter-btn" onclick="filterRules('pokrocila', this)">Pokročilá RP</button>
+            <button class="filter-btn" onclick="filterRules('umrti', this)">PK a CK</button>
+            <button class="filter-btn" onclick="filterRules('unosy', this)">Únosy a vykrádání</button>
+            <button class="filter-btn" onclick="filterRules('doplnujici', this)">Doplňující RP</button>
+            <button class="filter-btn" onclick="filterRules('statni', this)">Státní složky</button>
+            <button class="filter-btn" onclick="filterRules('nelegal', this)">Nelegální organizace</button>
+        </div>
+
+        <div class="rule-block" data-cat="vseobecna">
+            <h3 class="rules-category green">Všeobecná ustanovení a chování</h3>
+            <div class="rules-grid">
+                <div class="card rule-green"><h3>Slušnost a respekt</h3><p>Chovejte se slušně a respektujte rozhodnutí Admin Teamu (AT). Jakékoliv rasistické, sexistické či nenávistné urážky komunity přísně trestáme.</p></div>
+                <div class="card rule-green"><h3>Odpovědnost za účet</h3><p>Za svůj herní účet a škody na něm odpovídáte pouze vy. Půjčování účtu jiným osobám je zakázáno.</p></div>
+                <div class="card rule-green"><h3>Zakázaný software</h3><p>Je zakázáno používat cheaty, skripty, programy třetích stran či jiné úpravy hry, které vás zvýhodňují.</p></div>
+                <div class="card rule-green"><h3>Identifikace</h3><p>Vaše jméno ve hře a na Discordu musí být snadno označitelné (bez speciálních znaků). Obě přezdívky by se měly shodovat.</p></div>
+                <div class="card rule-green"><h3>Vulgární a nevhodné nicky</h3><p>Herní i Discord přezdívka nesmí obsahovat vulgarismy, nevhodné výrazy ani reklamu.</p></div>
+                <div class="card rule-green"><h3>Rasistické výrazy</h3><p>Používání tzv. „N-words“ je na celém serveru přísně zakázáno.</p></div>
+                <div class="card rule-green"><h3>Reklama</h3><p>Propagace jiných herních projektů a serverů je zakázána.</p></div>
+                <div class="card rule-green"><h3>Střelné zbraně</h3><p>Je zakázáno ve hře RPit palné zbraně jako hračky, airsoft nebo paintball.</p></div>
+            </div>
+        </div>
+        <div class="rule-block" data-cat="vedeni">
+            <h3 class="rules-category yellow">Práva vedení serveru</h3>
+            <div class="rules-grid">
+                <div class="card rule-yellow"><h3>⚠️ Právo na trest</h3><p>Vedení serveru může hráči udělit trest (včetně permanentního banu) bez udání důvodu.</p></div>
+                <div class="card rule-yellow"><h3>⚠️ Změna pravidel</h3><p>Vedení může pravidla kdykoliv změnit či doplnit bez předchozího upozornění. Hráč je povinen pravidla sledovat.</p></div>
+                <div class="card rule-yellow"><h3>⚠️ Konečné slovo</h3><p>V případě sporů a nejasností má vedení serveru vždy rozhodující a konečné slovo. Nelze se odvolat.</p></div>
+                <div class="card rule-yellow"><h3>⚠️ Omezení přístupu</h3><p>Vedení serveru si vyhrazuje právo kdykoliv omezit nebo zcela zamezit přístup jednotlivým hráčům bez nutnosti sdělovat důvod.</p></div>
+            </div>
+        </div>
+
+        <div class="rule-block" data-cat="terminologie">
+            <h3 class="rules-category purple">Základní RP terminologie a příkazy</h3>
+            <div class="rules-grid">
+                <div class="card rule-purple"><h3>RP | Roleplay</h3><p>Hraní vymyšlené postavy a jejího příběhu v uměle vytvořeném (herním) světě. Ve městě Los Santos. Hráč se musí chovat jako by šlo o skutečný život.</p></div>
+                <div class="card rule-purple"><h3>IC | In Character</h3><p>Vše, co se děje a říká přímo v rámci herního příběhu vaší postavy.</p></div>
+                <div class="card rule-purple"><h3>OOC | Out Of Character</h3><p>Vše, co se děje mimo herní postavu (reálný svět, řešení technických problémů).</p></div>
+                <div class="card rule-purple"><h3>/me</h3><p>Slouží k popsání určité činnosti, která nahrazuje animaci a nelze provést přímo ve hře.</p><div class="rule-example">Příklad: /me zavazuje si tkaničky</div></div>
+                <div class="card rule-purple"><h3>/do</h3><p>Popisuje vykonanou aktivitu, přičemž je očekávána reakce jiného hráče. V /do nesdílíme své myšlenky a pocity. V tomto commandu je zakázáno lhát!</p><div class="rule-example">/me dává dýchnout testerem (Osoba 1)<br>/do Kolik nadýchal? (Osoba 1)<br>/do 0 promile (Osoba 2)</div></div>
+                <div class="card rule-purple"><h3>/try</h3><p>Slouží k náhodnému vygenerování ANO či NE a používá se jako doplněk k příkazu /do. Zákaz využívání /try v rámci pravidla Passive RP!</p><div class="rule-example">/me Hází míč na koš<br>/do Trefil se?<br>/try</div></div>
+                <div class="card rule-purple"><h3>/stav</h3><p>Příkaz pro zobrazení aktuálního fyzického stavu postavy nad hlavou. Nelze přes něj RPit myšlenky.</p><div class="rule-example">Příklad: /stav má obvázanou ruku</div></div>
+            </div>
+        </div>
+        <div class="rule-block" data-cat="prohresky">
+            <h3 class="rules-category red">Porušení RP pravidel a prohřešky</h3>
+            <div class="rules-grid">
+                <div class="card rule-red"><h3>KOS | Kill On Sight</h3><p>Napadení nebo zabití jiného hráče na první pohled, bez jakékoliv předchozí RP interakce.</p></div>
+                <div class="card rule-red"><h3>NVL | Not Valuing Your Life</h3><p>Je důležité si uvědomit, že život Vaší postavy i postav ostatních je cenný, a podle toho byste k němu měli přistupovat.</p></div>
+                <div class="card rule-red"><h3>Mixing</h3><p>Míchání OOC informací do IC hry, která odkazuje na mimo-herní záležitosti.</p><div class="rule-example">Příklady: „Admin to vyřeší“, „Počkej, došla mamka“, „Počkej, kamarádovi spadla hra“, „Nachvíli budu AFK“, „Zachvíli bude restart“</div></div>
+                <div class="card rule-red"><h3>MetaGaming</h3><p>Metagaming zahrnuje používání informací získaných OOC (např. z Discordu, streamu apod.). Za metagaming se rovněž považuje účast ve voice chatu v průběhu RP (například na Discordu či Teamspeaku).</p></div>
+                <div class="card rule-red"><h3>FailRP</h3><p>Všeobecné porušení pravidel.</p></div>
+                <div class="card rule-red"><h3>PowerGaming</h3><p>Provádění nereálných úkonů, které by člověk v reálném světě nedokázal udělat.</p></div>
+                <div class="card rule-red"><h3>NonRP Driving</h3><p>Nereálná jízda s vozidlem (např. skoky z útesů, jízda se supersportem v těžkém terénu).</p></div>
+                <div class="card rule-red"><h3>Peace time</h3><p>Období vyhlášené administrátorem, během kterého je přísně zakázána jakákoliv nelegální aktivita.</p></div>
+                <div class="card rule-red"><h3>FearRP</h3><p>Vaše postava musí projevovat přirozený strach v nebezpečných situacích:</p><div class="rule-example">• GunFear – strach z jakékoli zbraně<br>• CopFear – strach a respekt z policie a státních složek<br>• DogFear – strach z útočných a policejních psů (K-9) apod.<br>• JobFear – strach ze ztráty zaměstnání a obživy</div></div>
+                <div class="card rule-red"><h3>NonRP Injuries</h3><p>Povinnost adekvátně simulovat a RPit zranění podle jejich reálné závažnosti.</p></div>
+                <div class="card rule-red"><h3>PassiveRP</h3><p>Povinnost brát v potaz, že na veřejných místech a v okolí státních budov se pohybují fiktivní lidé (NPC/civilisté/personál), i když je fyzicky nevidíte. Nepřítomnost hráčů nelze využívat ve svůj prospěch.</p></div>
+            </div>
+        </div>
+
+        <div class="rule-block" data-cat="pokrocila">
+            <h3 class="rules-category cyan">Pokročilá RP pravidla a mechaniky</h3>
+            <div class="rules-grid">
+                <div class="card rule-cyan"><h3>GrossRP</h3><p>Nechutné formy RP (mučení, znásilnění atd.). Každý ho vnímá jinak a má právo akci stopnout. Je vyžadován výslovný souhlas všech zúčastněných (i nově příchozích). Bez souhlasu musí akce ihned skončit. Trvalé následky (useknutí končetiny) lze udělit pouze při schváleném CK.</p></div>
+                <div class="card rule-cyan"><h3>AssPulling</h3><p>Nereálné vytahování objemných předmětů nebo dlouhých zbraní „z kapsy“ bez předchozího zaerpení (např. vytažení z kufru auta).</p></div>
+                <div class="card rule-cyan"><h3>Combatlog</h3><p>Odpojení se z probíhající RP akce. Pokud musíte hru nutně opustit, informujte přítomné hráče nebo podejte report.</p></div>
+                <div class="card rule-cyan"><h3>Combat Comeback</h3><p>Přísný zákaz vracet se do stejné RP akce, ve které vaše postava utrpěla PK.</p></div>
+                <div class="card rule-cyan"><h3>Bugy</h3><p>Povinnost nahlásit každý nalezený bug a adekvátně ho zaerpit, pokud vás nezvýhodňuje. Zneužívání chyb hry se přísně trestá.</p></div>
+            </div>
+        </div>
+        <div class="rule-block" data-cat="umrti">
+            <h3 class="rules-category darkred">Pravidla pro úmrtí (PK a CK)</h3>
+            <div class="rules-grid">
+                <div class="card rule-darkred"><h3>PK | Player Kill</h3><p>Stav bezvědomí s odpočtem (DeadScreen). Postava ztrácí paměť na události těsně před upadnutím do bezvědomí. Výmaz paměti nesmí sloužit k vyhýbání se trestnímu stíhání nebo RP akcím.</p></div>
+                <div class="card rule-darkred"><h3>Revenge Kill</h3><p>Pomsta hráči, který vám udělil PK, je povolena nejdříve po uplynutí 12 hodin.</p></div>
+                <div class="card rule-darkred"><h3>CK | Character Kill</h3><p>Trvalá smrt postavy a kompletní smazání majetku. Vyžaduje schválení AT a pádný důvod. Po CK je zakázáno převádět majetek na přátele. Nelegální frakce mohou žádat o CK na policii (mimo 3 nejvyšší hodnosti státních složek).</p></div>
+                <div class="card rule-darkred"><h3>Self CK</h3><p>Dobrovolné ukončení života postavy. Není potřeba schválení AT, ale je nutné o tom AT předem informovat a situaci řádně zaerpit.</p></div>
+                <div class="card rule-darkred"><h3>Situační CK</h3><p>Trvalá smrt dohodnutá mezi hráči po kvalitní RP akci. Nutno předem oznámit AT.</p></div>
+                <div class="card rule-darkred"><h3>Jail CK</h3><p>Odsouzení postavy na doživotí. Schvaluje ministerstvo spravedlnosti (DOJ) nebo AT.</p></div>
+                <div class="card rule-darkred"><h3>Frakční CK</h3><p>Šéf nelegální frakce může udělit CK komukoliv, kdo neoprávněně vstoupí na jeho území, nebo jakémukoliv členovi své vlastní frakce.</p></div>
+                <div class="card rule-darkred"><h3>VK | Vehicle Kill</h3><p>Trvalé smazání vozidla z databáze. Vyžaduje schválení přes ticket s uvedením SPZ a pádného důvodu.</p></div>
+            </div>
+        </div>
+
+        <div class="rule-block" data-cat="unosy">
+            <h3 class="rules-category gray">Únosy a vykrádání</h3>
+            <div class="rules-grid">
+                <div class="card rule-gray"><h3>Únosy</h3><p>Maximální doba únosu je 2 hodiny (lze navýšit pouze po vzájemné dohodě). Únosy jsou zakázány, pokud je na serveru méně než 4 členové PD. Při únosu je zakázáno nutit oběť k výběru peněz z banky, přepisu majetku nebo ji teleportovat do uzavřených interiérů. Je zakázáno unášet složky PD/SD na Cayo Perico.</p></div>
+                <div class="card rule-gray"><h3>Vykrádání</h3><p>Obě strany (zločinci i policie) jsou povinny spolu vyjednávat a stanovit si podmínky akce:</p><div class="rule-example">• Maximální výkupné za všechny rukojmí dohromady je 50 000 $.<br>• Unesené rukojmí musí být fyzicky přítomno uvnitř vykrádaného objektu.<br>• Pasivní rukojmí (vymyšlené přes /do) lze využít pouze tehdy, pokud je na serveru méně než 15 hráčů. Policie (PD) musí reagovat přiměřeně situaci. V rámci záchrany rukojmí má však právo povolat jednotky SWAT/SED k okamžitému zásahu a vniku do objektu. PD mají zakázáno bezdůvodně mařit vyjednávání.</div></div>
+                <div class="card rule-gray"><h3>Časové limity setrvání v objektu</h3><p>Od začátku vykrádání je povinnost setrvat v objektu, který je vykrádán:</p><div class="rule-example">• Barák/ATM/Kontejnery/Krádež vozidel – 0 minut<br>• Obchod/Ammunation – 5 minut<br>• Banka/Klenotnictví – 10 minut<br>• Hlavní banka (Pacific Bank) – Do příjezdu PD<br>• Ostatní – 5 minut</div></div>
+            </div>
+        </div>
+
+        <div class="rule-block" data-cat="doplnujici">
+            <h3 class="rules-category teal">Doplňující RP pravidla a omezení</h3>
+            <div class="rules-grid">
+                <div class="card rule-teal"><h3>Looting</h3><p>Okrádání ostatních hráčů je povoleno pouze na základě předchozí a pádné RP akce.</p></div>
+                <div class="card rule-teal"><h3>VDM | Vehicle Deathmatch</h3><p>Je přísně zakázáno bezdůvodně narážet vozidlem do jiných aut, srážet hráče nebo přejíždět NPC.</p></div>
+                <div class="card rule-teal"><h3>Cop Baiting</h3><p>Záměrné vyhledávání, provokování nebo lákání státních složek (PD/SD) do RP akcí bez pádného důvodu je zakázáno.</p></div>
+                <div class="card rule-teal"><h3>Lékařská zpráva</h3><p>Každý hráč je povinen po ošetření vyplnit lékařskou zprávu. Píše se vždy ve 3. osobě a musí obsahovat přesný popis zranění.</p></div>
+            </div>
+        </div>
+
+        <div class="rule-block" data-cat="statni">
+            <h3 class="rules-category blue">Pravidla pro ozbrojené a státní složky</h3>
+            <div class="rules-grid">
+                <div class="card rule-blue"><h3>Krádež služebních vozidel</h3><p>Je přísně zakázáno odcizit vozidlo státních složek bez vážného a pádného RP důvodu, který si dokážete obhájit.</p></div>
+                <div class="card rule-blue"><h3>Okrádání státních složek</h3><p>Členy PD/SD je zakázáno plošně okrádat. Můžete si od nich vzít zpět pouze své dříve zabavené věci, peníze, jídlo a pití.</p></div>
+                <div class="card rule-blue"><h3>Korupce</h3><p>Jakákoliv forma korupce u státních složek je povolena pouze po předchozím schválení AT přes ticket na Discordu.</p></div>
+                <div class="card rule-blue"><h3>Zadržení v CPZ</h3><p>Hráč může být držen v cele předběžného zadržení (CPZ) maximálně 24 reálných hodin (IRL). Prodloužení této doby schvaluje ministerstvo spravedlnosti (DOJ).</p></div>
+                <div class="card rule-blue"><h3>Zdržování v CPZ</h3><p>Státní složky nesmí hráče v cele záměrně ignorovat nebo prodlužovat jeho zadržení. Musí situaci řešit okamžitě, pokud nemají prioritní volání (střelba, kolega v tísni) nebo se nečeká na detektivy (vše po OOC dohodě). Rychlost řešení však závisí i na slušném chování hráče v cele.</p></div>
+                <div class="card rule-blue"><h3>Bezpečný odjezd</h3><p>Po ujetí policii (PD/SD) se hráč nesmí odpojit ze hry ani schovat své vozidlo do garáže po dobu následujících 15 minut.</p></div>
+            </div>
+        </div>
+        <div class="rule-block" data-cat="nelegal">
+            <h3 class="rules-category slate">Pravidla pro nelegální organizace</h3>
+            <div class="rules-grid">
+                <div class="card rule-slate"><h3>Aliance a spolupráce</h3><p>Spolupracovat mohou pouze dva odlišné typy frakcí (např. jedna mafie a jeden kartel). Spojování stejných typů frakcí je zakázáno. Tuto spolupráci musí šéf (boss) nahlásit do ticketu.</p></div>
+                <div class="card rule-slate"><h3>Vynášení informací</h3><p>Předávání interních informací mezi frakcemi (včetně PD) je zakázáno a trestá se jako FailRP.</p></div>
+                <div class="card rule-slate"><h3>Řešení porušení pravidel</h3><p>Problémy během RP se řeší zásadně až po skončení celé akce přes Discord ticket. Pro nahlášení musíte mít videozáznam. Odmítnutí nebo přerušení RP situace během hry se trestá banem.</p></div>
+                <div class="card rule-slate"><h3>Zrušení frakce</h3><p>Pokud dojde ke zrušení nelegální frakce, všichni její členové automaticky dostávají CK (smazání postav) bez výjimek.</p></div>
+                <div class="card rule-slate"><h3>Stopka po CK (Stejná frakce)</h3><p>Po obdržení CK se hráč nesmí po dobu 7 dní vrátit ani připojit do své původní frakce.</p></div>
+                <div class="card rule-slate"><h3>Stopka po CK (Nová frakce)</h3><p>Po obdržení CK nesmí hráč po dobu 7 dní žádat o vstup do žádné jiné nelegální frakce.</p></div>
+                <div class="card rule-slate"><h3>Raidy na vily</h3><p>Útok (raid) na sídlo nebo vilu frakce (včetně Cayo Perico) se musí předem schválit v ticketu a probíhá pod přímým dozorem Admin Teamu.</p></div>
+                <div class="card rule-slate"><h3>Členství</h3><p>Je přísně zakázáno být členem dvou nebo více nelegálních frakcí současně.</p></div>
+                <div class="card rule-slate"><h3>Vypálení podniku</h3><p>Provedení akce zaměřené na vypálení nebo zničení podniku vyžaduje předchozí schválení přes ticket.</p></div>
+                <div class="card rule-slate"><h3>Bezdůvodný lov (Hunting)</h3><p>Je zakázáno útočit na nepřátelskou frakci pouze na základě domněnek a spekulací. Pro konflikt musíte mít jasný věcný důvod.</p></div>
+                <div class="card rule-slate"><h3>Změna vedení</h3><p>Jakákoliv změna na pozici bosse frakce musí být neprodleně nahlášena v Discord ticketu.</p></div>
+                <div class="card rule-slate"><h3>Automatické GrossRP</h3><p>Mezi schválenými nelegálními frakcemi je pravidlo GrossRP (mučení apod.) automaticky povoleno a není k němu potřeba vyžadovat souhlas.</p></div>
+                <div class="card rule-slate"><h3>Početní limity frakcí</h3><p>Maximální počty členů v nelegálních frakcích:</p><div class="rule-example">• Mafie: 30<br>• Kartel: 35<br>• Gang: 20</div></div>
+                <div class="card rule-slate"><h3>Poznávání postav</h3><p>Je zakázáno identifikovat maskovaného nebo neznámého hráče pouze podle hlasu, oblečení, tetování či obecného vzhledu. Pro bezpečné rozpoznání postavy je nutná předchozí dlouhodobá IC interakce.</p></div>
+                <div class="card rule-slate"><h3>Neschválený nelegál</h3><p>Je přísně zakázáno hrát a RPit nelegální organizaci nebo gang, který nebyl oficiálně schválen vedením serveru.</p></div>
+                <div class="card rule-slate"><h3>Použití síly</h3><p>Střelné a chladné zbraně jsou v každé RP situaci až tou úplně poslední možností řešení konfliktu.</p></div>
+                <div class="card rule-slate"><h3>Zakázané koncepty</h3><p>Na serveru je přísně zakázáno RPit tyhle organizace:</p><div class="rule-example">• Terorismus<br>• Organizace připomínající reálné teroristické skupiny<br>• Obsah spojený s RP arabských teroristických organizací</div></div>
+            </div>
+        </div>
+    </section>
+
+    <section id="ateam" class="section page-section">
+        <h2>A-Team</h2>
+        <div id="team-grid" class="team-grid">
+            <p class="loading-text">Načítám členy A-Teamu...</p>
+        </div>
+    </section>
+
+    <footer>
+        <p>&copy; 2026 Forex RP • Všechna práva vyhrazena</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
