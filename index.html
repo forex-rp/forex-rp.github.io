@@ -37,7 +37,9 @@
         <div class="nav-links">
             <a href="#" class="nav-item active" onclick="showPage('domu', this); return false;">Domů</a>
             <a href="#" class="nav-item" onclick="showPage('pravidla', this); return false;">Pravidla</a>
+            <a href="#" class="nav-item" onclick="showPage('whitelist', this); return false;">Whitelist</a>
             <a href="#" class="nav-item" onclick="showPage('ateam', this); return false;">A-Team</a>
+            <a href="#" id="nav-vedeni" class="nav-item" style="display:none; color:#38bdf8;" onclick="showPage('vedeni', this); loadAdminWL(); return false;">🛡️ Vedení</a>
             <div id="auth-area" class="auth-area">
                 <button onclick="loginWithDiscord()" class="btn-dc-login">Přihlásit se</button>
             </div>
@@ -104,13 +106,13 @@
                 <div class="card rule-green"><h3>Odpovědnost za účet</h3><p>Za svůj herní účet a škody na něm odpovídáte pouze vy. Půjčování účtu jiným osobám je zakázáno.</p></div>
                 <div class="card rule-green"><h3>Zakázaný software</h3><p>Je zakázáno používat cheaty, skripty, programy třetích stran či jiné úpravy hry, které vás zvýhodňují.</p></div>
                 <div class="card rule-green"><h3>Identifikace</h3><p>Vaše jméno ve hře a na Discordu musí být snadno označitelné (bez speciálních znaků). Obě přezdívky by se měly shodovat.</p></div>
-                <div class="card rule-green"><h3>Vulgární a nevhodné nicky</h3><p>Herní i Discord přezdívka nesmí obsahovat vulgarismy, nevhodné výrazy ani reklamu.</p></div>
+                <div class="card rule-green"><h3>Vulgární a nevhné nicky</h3><p>Herní i Discord přezdívka nesmí obsahovat vulgarismy, nevhodné výrazy ani reklamu.</p></div>
                 <div class="card rule-green"><h3>Rasistické výrazy</h3><p>Používání tzv. „N-words“ je na celém serveru přísně zakázáno.</p></div>
                 <div class="card rule-green"><h3>Reklama</h3><p>Propagace jiných herních projektů a serverů je zakázána.</p></div>
                 <div class="card rule-green"><h3>Střelné zbraně</h3><p>Je zakázáno ve hře RPit palné zbraně jako hračky, airsoft nebo paintball.</p></div>
             </div>
         </div>
-        <div class="rule-block" data-cat="vedeni">
+                <div class="rule-block" data-cat="vedeni">
             <h3 class="rules-category yellow">Práva vedení serveru</h3>
             <div class="rules-grid">
                 <div class="card rule-yellow"><h3>⚠️ Právo na trest</h3><p>Vedení serveru může hráči udělit trest (včetně permanentního banu) bez udání důvodu.</p></div>
@@ -226,7 +228,58 @@
             </div>
         </div>
     </section>
-     <div id="profile-modal" class="modal-overlay" onclick="if(event.target===this) closeProfileModal()">
+
+    <section id="whitelist" class="section page-section">
+        <h2>Whitelist Zkouška</h2>
+
+        <div id="wl-intro-box" class="wl-card">
+            <h3>📋 Jak získat Whitelist na Forex RP?</h3>
+            <p>Pro připojení na náš server je nutné úspěšně složit písemný a znalostní Whitelist test přímo zde na webu.</p>
+            <ul class="wl-rules-list">
+                <li>• Musíš být přihlášený přes svůj <strong>Discord účet</strong> (tlačítko vpravo nahoře) a být na našem Discord serveru.</li>
+                <li>• Test obsahuje <strong>zaškrtávací otázky</strong> i <strong>otevřené RP situace</strong>, kde musíš odpovědět vlastními slovy.</li>
+                <li>• Po spuštění testu se ti začne <strong>měřit čas</strong> – odpovídej pečlivě a bez podvádění.</li>
+                <li>• Počet pokusů je <strong>neomezený</strong> – pokud se ti to napoprvé nepovede, můžeš test zkusit znovu.</li>
+            </ul>
+            <div id="wl-user-status-banner" class="wl-status-banner">Načítám stav tvého Whitelistu...</div>
+            <div style="text-align:center; margin-top:20px;">
+                <button id="btn-start-wl" class="btn primary" onclick="startWLTest()" style="border:none; cursor:pointer; font-size:16px;">📝 Spustit Whitelist test</button>
+            </div>
+        </div>
+
+        <div id="wl-test-box" class="wl-card" style="display:none;">
+            <div class="wl-test-header">
+                <h3>✍️ Whitelist Formulář</h3>
+                <div class="wl-timer">⏱️ Čas: <span id="wl-timer-display">00:00</span></div>
+            </div>
+            <div id="wl-questions-container"></div>
+            <div style="text-align:center; margin-top:25px;">
+                <button class="btn primary" onclick="submitWLTest()" style="border:none; cursor:pointer; font-size:16px;">✅ Dokončit a odeslat žádost</button>
+            </div>
+        </div>
+
+        <div id="wl-done-box" class="wl-card" style="display:none; text-align:center;">
+            <h3>✅ Žádost o Whitelist byla úspěšně odeslána!</h3>
+            <p style="margin:15px 0;">Tvé odpovědi byly uloženy a předány A-Teamu ke kontrole. Jakmile žádost vyhodnotíme, <strong>Forex Bot ti napíše soukromou zprávu (DM) na Discordu</strong> s výsledkem.</p>
+            <p style="color:#7dd3fc;">Svůj aktuální stav a počet pokusů můžeš kdykoliv zkontrolovat vpravo nahoře pod svou profilovkou -> <strong>Informace o účtu</strong>.</p>
+        </div>
+    </section>
+
+    <section id="vedeni" class="section page-section">
+        <h2>🛡️ Vedení – Žádosti o Whitelist</h2>
+        <div id="admin-wl-list" class="wl-admin-grid">
+            <p class="loading-text">Načítám čekající žádosti o Whitelist...</p>
+        </div>
+    </section>
+
+    <section id="ateam" class="section page-section">
+        <h2>A-Team</h2>
+        <div id="team-grid" class="team-grid">
+            <p class="loading-text">Načítám členy A-Teamu...</p>
+        </div>
+    </section>
+
+    <div id="profile-modal" class="modal-overlay" onclick="if(event.target===this) closeProfileModal()">
         <div class="modal-box">
             <button class="modal-close" onclick="closeProfileModal()">✕</button>
             <div class="modal-header">
@@ -240,6 +293,10 @@
                 <div class="modal-stat-item">
                     <span class="m-label">⏱️ Odehraný čas na serveru</span>
                     <span id="modal-playtime" class="m-value">Načítám...</span>
+                </div>
+                <div class="modal-stat-item">
+                    <span class="m-label">🎫 Stav Whitelistu</span>
+                    <span id="modal-wl-status" class="m-value">-</span>
                 </div>
                 <div class="modal-stat-item">
                     <span class="m-label">🆔 Discord ID</span>
@@ -256,13 +313,6 @@
             </div>
         </div>
     </div>
-
-    <section id="ateam" class="section page-section">
-        <h2>A-Team</h2>
-        <div id="team-grid" class="team-grid">
-            <p class="loading-text">Načítám členy A-Teamu...</p>
-        </div>
-    </section>
 
     <footer>
         <p>&copy; 2026 Forex RP • Všechna práva vyhrazena</p>

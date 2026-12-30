@@ -11,21 +11,67 @@ const DC_CDN = PROTOCOL + "cdn." + "discordapp.com";
 
 const DEFAULT_AVATAR = "";
 
+const WL_QUESTIONS = [
+    {
+        type: "radio",
+        q: "1. Co znamená zkratka NVL (Not Valuing Your Life)?",
+        options: [
+            "Zákaz zabití hráče bez předchozí RP interakce.",
+            "Povinnost vážit si života své postavy a chovat se podle toho v nebezpečných situacích.",
+            "Používání informací z Discordu nebo streamu přímo ve hře."
+        ]
+    },
+    {
+        type: "radio",
+        q: "2. K čemu slouží příkaz /do?",
+        options: [
+            "K popsání činnosti své postavy místo animace.",
+            "K popsání situace, stavu nebo otázky na okolí, kde je přísně zakázáno lhát.",
+            "K napsání soukromé OOC zprávy administrátorovi."
+        ]
+    },
+    {
+        type: "radio",
+        q: "3. Jaké je maximální výkupné za všechna rukojmí dohromady při vykrádání?",
+        options: [
+            "25 000 $",
+            "50 000 $",
+            "100 000 $"
+        ]
+    },
+    {
+        type: "radio",
+        q: "4. Za jak dlouho po obdržení PK se smíš pomstít hráči, který ti ho udělil (Revenge Kill)?",
+        options: [
+            "Ihned po probuzení v nemocnici.",
+            "Po uplynutí 2 hodin.",
+            "Nejdříve po uplynutí 12 hodin."
+        ]
+    },
+    {
+        type: "text",
+        q: "5. Vysvětli vlastními slovy rozdíl mezi IC a OOC a uveď příklad Mixingu:"
+    },
+    {
+        type: "text",
+        q: "6. Popiš RP situaci: Míří na tebe dva ozbrojení muži se zbraněmi a chtějí po tobě, abys zvedl ruce a odevzdal vysílačku. Jak se zachováš a jaké příkazy použiješ?"
+    },
+    {
+        type: "text",
+        q: "7. Jaký je tvůj plán a příběh postavy, kterou chceš na Forex RP hrát?"
+    }
+];
+let wlTimerInterval = null;
+let wlStartTime = null;
+let currentUserWL = { attempts: 0, status: "none", is_wl_staff: false };
+
 function showPage(pageId, linkEl) {
-    document.querySelectorAll('.page-section').forEach(sec => {
-        sec.classList.remove('active');
-    });
-    document.querySelectorAll('.nav-item').forEach(item => {
-        item.classList.remove('active');
-    });
+    document.querySelectorAll('.page-section').forEach(sec => sec.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
 
     const target = document.getElementById(pageId);
-    if (target) {
-        target.classList.add('active');
-    }
-    if (linkEl) {
-        linkEl.classList.add('active');
-    }
+    if (target) target.classList.add('active');
+    if (linkEl) linkEl.classList.add('active');
     window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -60,7 +106,6 @@ async function loadStatus() {
             statusEl.style.color = "#ef4444";
             playersEl.textContent = "0 / 48";
         }
-
         dcEl.textContent = data.dcOnline ?? 0;
     } catch (err) {
         console.error("Chyba při načítání stavu:", err);
@@ -95,20 +140,15 @@ async function loadTeam() {
         }).join("");
     } catch (err) {
         grid.innerHTML = "<p>Nepodařilo se načíst A-Team.</p>";
-        console.error("Chyba při načítání A-Teamu:", err);
     }
 }
 
 function copyF8() {
-    const cmd = "connect 85.239.155.118:30120";
-    navigator.clipboard.writeText(cmd);
+    navigator.clipboard.writeText("connect 85.239.155.118:30120");
     const badge = document.getElementById("f8-copied");
     badge.style.display = "inline";
-    setTimeout(() => {
-        badge.style.display = "none";
-    }, 2000);
+    setTimeout(() => { badge.style.display = "none"; }, 2000);
 }
-
 function loginWithDiscord() {
     const authUrl = DC_API + "/oauth2/authorize?client_id=" + DISCORD_CLIENT_ID +
         "&redirect_uri=" + encodeURIComponent(REDIRECT_URI) +
@@ -119,7 +159,10 @@ function loginWithDiscord() {
 function logoutDiscord() {
     localStorage.removeItem("dc_token");
     localStorage.removeItem("dc_user");
+    const navVedeni = document.getElementById("nav-vedeni");
+    if (navVedeni) navVedeni.style.display = "none";
     renderAuth();
+    updateWLPageState();
 }
 
 async function checkDiscordAuth() {
@@ -142,6 +185,7 @@ async function checkDiscordAuth() {
             if (res.ok) {
                 const user = await res.json();
                 localStorage.setItem("dc_user", JSON.stringify(user));
+                await fetchUserServerInfo(user.id);
             } else {
                 logoutDiscord();
                 return;
@@ -151,8 +195,251 @@ async function checkDiscordAuth() {
         }
     }
     renderAuth();
+    updateWLPageState();
 }
 
+async function fetchUserServerInfo(userId) {
+    try {
+        const res = await fetch(`${PROTOCOL}${HOST}/api/user/${userId}`);
+        if (res.ok) {
+            const info = await res.json();
+            currentUserWL = {
+                attempts: info.wl_attempts || 0,
+                status: info.wl_status || "none",
+                is_wl_staff: !!info.is_wl_staff,
+                minutes: info.minutes || 0,
+                roles: info.roles || [],
+                joined_at: info.joined_at || "-"
+            };
+            const navVedeni = document.getElementById("nav-vedeni");
+            if (navVedeni) {
+                navVedeni.style.display = currentUserWL.is_wl_staff ? "inline-block" : "none";
+            }
+        }
+    } catch (e) {
+        console.error("Chyba načtení info:", e);
+    }
+}
+
+function getWLStatusText(status, attempts) {
+    if (status === "approved") return `✅ Schváleno (Pokusů: ${attempts})`;
+    if (status === "pending") return `⏳ Čeká na kontrolu A-Teamu (Pokus č. ${attempts})`;
+    if (status === "rejected") return `❌ Zamítnuto (Dosavadní pokusy: ${attempts} – můžeš zkusit znovu)`;
+    return `⚪ Zatím nesplněno (Dosavadní pokusy: ${attempts})`;
+}
+
+function updateWLPageState() {
+    const banner = document.getElementById("wl-user-status-banner");
+    const btn = document.getElementById("btn-start-wl");
+    if (!banner || !btn) return;
+
+    const userJson = localStorage.getItem("dc_user");
+    if (!userJson) {
+        banner.innerHTML = "⚠️ Pro spuštění Whitelist testu se musíš nejprve přihlásit přes Discord vpravo nahoře.";
+        btn.style.display = "none";
+        return;
+    }
+
+    banner.innerHTML = `Tvůj aktuální stav: <strong>${getWLStatusText(currentUserWL.status, currentUserWL.attempts)}</strong>`;
+
+    if (currentUserWL.status === "approved" || currentUserWL.status === "pending") {
+        btn.style.display = "none";
+    } else {
+        btn.style.display = "inline-block";
+    }
+}
+function startWLTest() {
+    const userJson = localStorage.getItem("dc_user");
+    if (!userJson) {
+        alert("Nejprve se prosím přihlas přes Discord!");
+        return;
+    }
+
+    const container = document.getElementById("wl-questions-container");
+    container.innerHTML = WL_QUESTIONS.map((item, idx) => {
+        if (item.type === "radio") {
+            const optsHtml = item.options.map((opt) => `
+                <label class="wl-radio-label">
+                    <input type="radio" name="wl_q_${idx}" value="${opt}">
+                    <span>${opt}</span>
+                </label>
+            `).join("");
+            return `
+                <div class="wl-question-item">
+                    <div class="wl-question-title">${item.q}</div>
+                    ${optsHtml}
+                </div>
+            `;
+        } else {
+            return `
+                <div class="wl-question-item">
+                    <div class="wl-question-title">${item.q}</div>
+                    <textarea id="wl_q_${idx}" class="wl-textarea" placeholder="Napiš svou odpověď..."></textarea>
+                </div>
+            `;
+        }
+    }).join("");
+
+    document.getElementById("wl-intro-box").style.display = "none";
+    document.getElementById("wl-done-box").style.display = "none";
+    document.getElementById("wl-test-box").style.display = "block";
+
+    wlStartTime = Date.now();
+    clearInterval(wlTimerInterval);
+    wlTimerInterval = setInterval(() => {
+        const diffSec = Math.floor((Date.now() - wlStartTime) / 1000);
+        const mins = String(Math.floor(diffSec / 60)).padStart(2, "0");
+        const secs = String(diffSec % 60).padStart(2, "0");
+        document.getElementById("wl-timer-display").textContent = `${mins}:${secs}`;
+    }, 1000);
+}
+
+async function submitWLTest() {
+    const userJson = localStorage.getItem("dc_user");
+    if (!userJson) return;
+    const user = JSON.parse(userJson);
+
+    const answers = [];
+    for (let i = 0; i < WL_QUESTIONS.length; i++) {
+        const item = WL_QUESTIONS[i];
+        let ansVal = "";
+        if (item.type === "radio") {
+            const checked = document.querySelector(`input[name="wl_q_${i}"]:checked`);
+            ansVal = checked ? checked.value : "";
+        } else {
+            const ta = document.getElementById(`wl_q_${i}`);
+            ansVal = ta ? ta.value.trim() : "";
+        }
+
+        if (!ansVal) {
+            alert(`Prosím vyplň odpověď u otázky č. ${i + 1}!`);
+            return;
+        }
+        answers.push({ question: item.q, answer: ansVal });
+    }
+
+    clearInterval(wlTimerInterval);
+    const durationSec = Math.floor((Date.now() - wlStartTime) / 1000);
+    const avatarUrl = user.avatar ? `${DC_CDN}/avatars/${user.id}/${user.avatar}.png` : DEFAULT_AVATAR;
+
+    try {
+        const res = await fetch(`${PROTOCOL}${HOST}/api/wl/submit`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                user_id: user.id,
+                username: user.global_name || user.username,
+                avatar: avatarUrl,
+                duration_sec: durationSec,
+                answers: answers
+            })
+        });
+        const data = await res.json();
+        if (res.ok && data.ok) {
+            currentUserWL.status = "pending";
+            currentUserWL.attempts = data.attempt;
+            document.getElementById("wl-test-box").style.display = "none";
+            document.getElementById("wl-done-box").style.display = "block";
+        } else {
+            alert(data.error || "Chyba při odesílání žádosti.");
+        }
+    } catch (e) {
+        alert("Nepodařilo se spojit s botem. Zkus to prosím za chvilku.");
+    }
+}
+async function loadAdminWL() {
+    const listEl = document.getElementById("admin-wl-list");
+    const userJson = localStorage.getItem("dc_user");
+    if (!userJson || !listEl) return;
+    const user = JSON.parse(userJson);
+
+    listEl.innerHTML = "<p class='loading-text'>Načítám čekající žádosti o Whitelist...</p>";
+    try {
+        const res = await fetch(`${PROTOCOL}${HOST}/api/wl/list?admin_id=${user.id}`);
+        if (!res.ok) {
+            listEl.innerHTML = "<p class='loading-text'>Nemáš oprávnění zobrazit žádosti.</p>";
+            return;
+        }
+        const data = await res.json();
+        const pending = data.pending || [];
+
+        if (pending.length === 0) {
+            listEl.innerHTML = "<div class='wl-card' style='text-align:center;'>🎉 Aktuálně zde nejsou žádné nevyřízené žádosti o Whitelist.</div>";
+            return;
+        }
+
+        listEl.innerHTML = pending.map((app, index) => {
+            const mins = Math.floor(app.duration_sec / 60);
+            const secs = app.duration_sec % 60;
+            const ansHtml = (app.answers || []).map(a => `
+                <div class="wl-ans-box">
+                    <div class="wl-ans-q">${a.question}</div>
+                    <div class="wl-ans-a">${a.answer}</div>
+                </div>
+            `).join("");
+
+            return `
+                <div class="wl-app-card" id="app-card-${app.id}">
+                    <div class="wl-app-top" onclick="document.getElementById('app-det-${index}').classList.toggle('open')">
+                        <div class="wl-app-user">
+                            <img src="${app.avatar || DEFAULT_AVATAR}" onerror="this.src='${DEFAULT_AVATAR}'">
+                            <div>
+                                <div style="font-weight:700; font-size:17px;">${app.username} <span style="color:#7dd3fc; font-size:13px;">(Pokus č. ${app.attempt})</span></div>
+                                <div style="color:#94a3b8; font-size:13px;">Odesláno: ${app.submitted_at} • ⏱️ Čas testu: ${mins} min ${secs} s</div>
+                            </div>
+                        </div>
+                        <div style="color:#38bdf8; font-weight:700; font-size:14px;">Rozkliknout odpovědi ▾</div>
+                    </div>
+                    <div id="app-det-${index}" class="wl-app-details">
+                        ${ansHtml}
+                        <div class="wl-admin-actions">
+                            <button class="btn-approve" onclick="reviewWL('${app.id}', 'approve')">✅ Udělit Whitelist</button>
+                            <button class="btn-reject" onclick="reviewWL('${app.id}', 'reject')">❌ Zamítnout</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }).join("");
+    } catch (e) {
+        listEl.innerHTML = "<p class='loading-text'>Chyba při načítání žádostí.</p>";
+    }
+}
+
+async function reviewWL(appId, decision) {
+    const userJson = localStorage.getItem("dc_user");
+    if (!userJson) return;
+    const admin = JSON.parse(userJson);
+
+    let reason = "";
+    if (decision === "reject") {
+        reason = prompt("Zadej důvod zamítnutí (nebo nech prázdné):") || "";
+    } else {
+        if (!confirm("Opravdu chceš tomuto hráči udělit Whitelist a přidělit roli na Discordu?")) return;
+    }
+
+    try {
+        const res = await fetch(`${PROTOCOL}${HOST}/api/wl/review`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                admin_id: admin.id,
+                app_id: appId,
+                decision: decision,
+                reason: reason
+            })
+        });
+        const data = await res.json();
+        if (res.ok && data.ok) {
+            const card = document.getElementById(`app-card-${appId}`);
+            if (card) card.remove();
+            alert(decision === "approve" ? "✅ Whitelist udělen, role přidělena a DM odeslána!" : "❌ Žádost zamítnuta a hráč informován v DM.");
+        } else {
+            alert(data.error || "Chyba při vyhodnocování.");
+        }
+    } catch (e) {
+        alert("Nepodařilo se spojit s botem.");
+    }
+}
 function toggleUserDropdown() {
     const dd = document.getElementById("user-dropdown");
     if (dd) dd.classList.toggle("open");
@@ -161,9 +448,7 @@ function toggleUserDropdown() {
 document.addEventListener("click", (e) => {
     const wrap = document.querySelector(".user-menu-wrap");
     const dd = document.getElementById("user-dropdown");
-    if (wrap && dd && !wrap.contains(e.target)) {
-        dd.classList.remove("open");
-    }
+    if (wrap && dd && !wrap.contains(e.target)) dd.classList.remove("open");
 });
 
 function formatPlaytime(totalMinutes) {
@@ -183,38 +468,27 @@ async function openProfileModal() {
 
     const user = JSON.parse(userJson);
     const name = user.global_name || user.username;
-    const avatarUrl = user.avatar
-        ? `${DC_CDN}/avatars/${user.id}/${user.avatar}.png`
-        : DEFAULT_AVATAR;
+    const avatarUrl = user.avatar ? `${DC_CDN}/avatars/${user.id}/${user.avatar}.png` : DEFAULT_AVATAR;
 
     document.getElementById("modal-avatar").src = avatarUrl;
     document.getElementById("modal-name").textContent = name;
     document.getElementById("modal-tag").textContent = "@" + user.username;
     document.getElementById("modal-dcid").textContent = user.id;
-    document.getElementById("modal-playtime").textContent = "Načítám ze serveru...";
+    document.getElementById("modal-playtime").textContent = "Načítám...";
+    document.getElementById("modal-wl-status").textContent = "Načítám...";
     document.getElementById("modal-joined").textContent = "Načítám...";
     document.getElementById("modal-roles").innerHTML = "-";
 
     document.getElementById("profile-modal").classList.add("open");
 
-    try {
-        const res = await fetch(`${PROTOCOL}${HOST}/api/user/${user.id}`);
-        if (res.ok) {
-            const info = await res.json();
-            document.getElementById("modal-playtime").textContent = formatPlaytime(info.minutes || 0);
-            document.getElementById("modal-joined").textContent = info.joined_at || "Nejsi na Discordu";
-            if (info.roles && info.roles.length > 0) {
-                document.getElementById("modal-roles").innerHTML = info.roles
-                    .map(r => `<span class="role-pill">${r}</span>`)
-                    .join("");
-            } else {
-                document.getElementById("modal-roles").textContent = "Žádné role";
-            }
-        } else {
-            document.getElementById("modal-playtime").textContent = "0 dní, 0 hod, 0 min";
-        }
-    } catch (e) {
-        document.getElementById("modal-playtime").textContent = "Bot se právě probouzí, zkus za chvíli";
+    await fetchUserServerInfo(user.id);
+    document.getElementById("modal-playtime").textContent = formatPlaytime(currentUserWL.minutes || 0);
+    document.getElementById("modal-wl-status").textContent = getWLStatusText(currentUserWL.status, currentUserWL.attempts);
+    document.getElementById("modal-joined").textContent = currentUserWL.joined_at || "-";
+    if (currentUserWL.roles && currentUserWL.roles.length > 0) {
+        document.getElementById("modal-roles").innerHTML = currentUserWL.roles.map(r => `<span class="role-pill">${r}</span>`).join("");
+    } else {
+        document.getElementById("modal-roles").textContent = "Žádné role";
     }
 }
 
@@ -231,9 +505,7 @@ function renderAuth() {
     if (userJson) {
         const user = JSON.parse(userJson);
         const name = user.global_name || user.username;
-        const avatarUrl = user.avatar
-            ? `${DC_CDN}/avatars/${user.id}/${user.avatar}.png`
-            : DEFAULT_AVATAR;
+        const avatarUrl = user.avatar ? `${DC_CDN}/avatars/${user.id}/${user.avatar}.png` : DEFAULT_AVATAR;
 
         area.innerHTML = `
             <div class="user-menu-wrap">
@@ -259,10 +531,10 @@ setInterval(loadStatus, 30000);
 
 window.addEventListener("DOMContentLoaded", () => {
     if (window.location.hash === "#pravidla") {
-        const rulesLink = document.querySelectorAll(".nav-item")[1];
-        showPage("pravidla", rulesLink);
+        showPage("pravidla", document.querySelectorAll(".nav-item")[1]);
+    } else if (window.location.hash === "#whitelist") {
+        showPage("whitelist", document.querySelectorAll(".nav-item")[2]);
     } else if (window.location.hash === "#ateam") {
-        const teamLink = document.querySelectorAll(".nav-item")[2];
-        showPage("ateam", teamLink);
+        showPage("ateam", document.querySelectorAll(".nav-item")[3]);
     }
 });
