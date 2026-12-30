@@ -49,16 +49,131 @@ const WL_QUESTIONS = [
         ]
     },
     {
-        type: "text",
-        q: "5. Vysvětli vlastními slovy rozdíl mezi IC a OOC a uveď příklad Mixingu:"
+        type: "radio",
+        q: "5. Co je to KOS (Kill On Sight)?",
+        options: [
+            "Napadení nebo zabití jiného hráče na první pohled bez jakékoliv předchozí RP interakce.",
+            "Nereálné vytahování dlouhých zbraní z kapsy bez předchozího zaerpení.",
+            "Odpojení se ze hry uprostřed probíhající RP akce."
+        ]
+    },
+    {
+        type: "radio",
+        q: "6. Co znamená pravidlo PassiveRP?",
+        options: [
+            "Zákaz jakékoli nelegální aktivity během vyhlášeného Peace time.",
+            "Povinnost brát v potaz, že na veřejných místech a u státních budov se pohybují fiktivní lidé (NPC/personál), i když je fyzicky nevidíte.",
+            "Právo hráče kdykoliv zastavit GrossRP akci."
+        ]
+    },
+    {
+        type: "radio",
+        q: "7. Kdy je povoleno použít pasivní rukojmí (vymyšlené přes /do) při vykrádání?",
+        options: [
+            "Kdykoliv, když se nepodaří najít reálného hráče.",
+            "Pouze tehdy, pokud je na serveru méně než 15 hráčů.",
+            "Pouze při vykrádání hlavní banky (Pacific Bank)."
+        ]
+    },
+    {
+        type: "radio",
+        q: "8. Jaká je maximální doba únosu (pokud se obě strany nedohodnou jinak)?",
+        options: [
+            "1 hodina",
+            "2 hodiny",
+            "4 hodiny"
+        ]
+    },
+    {
+        type: "radio",
+        q: "9. Jak dlouho po ujetí policii (PD/SD) se nesmíš odpojit ze hry ani schovat vozidlo do garáže?",
+        options: [
+            "5 minut",
+            "15 minut",
+            "30 minut"
+        ]
+    },
+    {
+        type: "radio",
+        q: "10. Jak dlouho po obdržení CK (Character Kill) nesmíš žádat o vstup do své původní ani žádné jiné nelegální frakce?",
+        options: [
+            "3 dny",
+            "7 dní",
+            "14 dní"
+        ]
+    },
+    {
+        type: "radio",
+        q: "11. Jaké jsou maximální početní limity členů v nelegálních frakcích?",
+        options: [
+            "Mafie: 30, Kartel: 35, Gang: 20",
+            "Mafie: 25, Kartel: 30, Gang: 15",
+            "Mafie: 20, Kartel: 25, Gang: 15"
+        ]
+    },
+    {
+        type: "radio",
+        q: "12. Kdy je mezi hráči povoleno GrossRP (např. mučení)?",
+        options: [
+            "Vždy, když má útočník zbraň.",
+            "Pouze s výslovným souhlasem všech zúčastněných (mezi schválenými nelegálními frakcemi platí automaticky).",
+            "Pouze v nočních hodinách po 22:00."
+        ]
+    },
+    {
+        type: "radio",
+        q: "13. Co je to AssPulling?",
+        options: [
+            "Nereálná jízda se supersportem v těžkém terénu.",
+            "Nereálné vytahování objemných předmětů nebo dlouhých zbraní z kapsy bez předchozího zaerpení.",
+            "Záměrné provokování a lákání policie bez pádného důvodu."
+        ]
+    },
+    {
+        type: "radio",
+        q: "14. Kolik členů PD musí být minimálně na serveru, aby bylo povoleno provést únos?",
+        options: [
+            "Minimálně 2 členové PD.",
+            "Minimálně 4 členové PD.",
+            "Minimálně 6 členů PD."
+        ]
+    },
+    {
+        type: "radio",
+        q: "15. Kdy je povoleno okrást členy státních složek (PD/SD)?",
+        options: [
+            "Plošně kdykoliv, když je zastřelíte nebo unesete.",
+            "Plošné okrádání je zakázáno – můžete si od nich vzít zpět pouze své dříve zabavené věci, peníze, jídlo a pití.",
+            "Nikdy, ani své vlastní věci si vzít nesmíte."
+        ]
     },
     {
         type: "text",
-        q: "6. Popiš RP situaci: Míří na tebe dva ozbrojení muži se zbraněmi a chtějí po tobě, abys zvedl ruce a odevzdal vysílačku. Jak se zachováš a jaké příkazy použiješ?"
+        q: "16. Vysvětli vlastními slovy rozdíl mezi IC a OOC a uveď 2 příklady Mixingu:"
     },
     {
         type: "text",
-        q: "7. Jaký je tvůj plán a příběh postavy, kterou chceš na Forex RP hrát?"
+        q: "17. Vysvětli, co je to MetaGaming a jak se projevuje při používání Discordu během hraní:"
+    },
+    {
+        type: "text",
+        q: "18. Vyjmenuj alespoň 3 druhy FearRP z našich pravidel a vysvětli, jak se při nich musí postava chovat:"
+    },
+    {
+        type: "text",
+        q: "19. Jaký je rozdíl mezi PK (Player Kill) a CK (Character Kill) a co se stane při zrušení celé nelegální frakce?"
+    },
+    {
+        type: "text",
+        q: "20. Popiš RP situaci: Míří na tebe dva ozbrojení muži se zbraněmi a chtějí po tobě, abys zvedl ruce a odevzdal vysílačku. Jak se zachováš a jaké konkrétní příkazy (/me, /do) použiješ?"
+    },
+    {
+        type: "text",
+        q: "21. Jak postupuješ, když máš pocit, že jiný hráč během RP akce porušil pravidla? Smíš akci přerušit?"
+    },
+    {
+        type: "text",
+        q: "22. Jaký je tvůj plán a příběh postavy, kterou chceš na Forex RP hrát (do jaké frakce míříš a proč)?"
     }
 ];
 let wlTimerInterval = null;
