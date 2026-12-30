@@ -181,3 +181,12 @@ loadStatus();
 loadTeam();
 checkDiscordAuth();
 setInterval(loadStatus, 30000);
+window.addEventListener("DOMContentLoaded", () => {
+    if (window.location.hash === "#pravidla") {
+        const rulesLink = document.querySelectorAll(".nav-item")[1];
+        showPage("pravidla", rulesLink);
+    } else if (window.location.hash === "#ateam") {
+        const teamLink = document.querySelectorAll(".nav-item")[2];
+        showPage("ateam", teamLink);
+    }
+});
