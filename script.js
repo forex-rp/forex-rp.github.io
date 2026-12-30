@@ -138,18 +138,23 @@ const WL_QUESTIONS = [
             "Minimálně 6 členů PD."
         ]
     },
-    {
+        {
         type: "radio",
         q: "15. Kdy je povoleno okrást členy státních složek (PD/SD)?",
         options: [
             "Plošně kdykoliv, když je zastřelíte nebo unesete.",
-            "Plošné okrádání je zakázáno – můžete si od nich vzít zpět pouze své dříve zabavené věci, peníze, jídlo a pití.",
+            "Plošné okrádání je zakázáno – vzít si můžete zpět své zabavené věci, náboje, jídlo, pití a v přestřelce s pádným RP důvodem i zbraň.",
             "Nikdy, ani své vlastní věci si vzít nesmíte."
         ]
     },
-    {
-        type: "text",
-        q: "16. Vysvětli vlastními slovy rozdíl mezi IC a OOC a uveď 2 příklady Mixingu:"
+        {
+        type: "radio",
+        q: "16. Jak musíš postupovat, pokud chceš podle předchozí dlouhodobé IC interakce poznat maskovaného hráče?",
+        options: [
+            "Poznám ho automaticky podle hlasu nebo tetování a oslovím ho jménem.",
+            "Musím se zeptat přes /do Poznává (Jméno)? a tázaná osoba odpoví /do ANO / NE podle předchozí RP interakce.",
+            "Musím mu nejdříve sundat masku příkazem /me."
+        ]
     },
     {
         type: "text",
