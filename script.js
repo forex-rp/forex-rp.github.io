@@ -153,6 +153,76 @@ async function checkDiscordAuth() {
     renderAuth();
 }
 
+function toggleUserDropdown() {
+    const dd = document.getElementById("user-dropdown");
+    if (dd) dd.classList.toggle("open");
+}
+
+document.addEventListener("click", (e) => {
+    const wrap = document.querySelector(".user-menu-wrap");
+    const dd = document.getElementById("user-dropdown");
+    if (wrap && dd && !wrap.contains(e.target)) {
+        dd.classList.remove("open");
+    }
+});
+
+function formatPlaytime(totalMinutes) {
+    const days = Math.floor(totalMinutes / 1440);
+    const rem = totalMinutes % 1440;
+    const hours = Math.floor(rem / 60);
+    const mins = rem % 60;
+    return `${days} dní, ${hours} hod, ${mins} min`;
+}
+
+async function openProfileModal() {
+    const dd = document.getElementById("user-dropdown");
+    if (dd) dd.classList.remove("open");
+
+    const userJson = localStorage.getItem("dc_user");
+    if (!userJson) return;
+
+    const user = JSON.parse(userJson);
+    const name = user.global_name || user.username;
+    const avatarUrl = user.avatar
+        ? `${DC_CDN}/avatars/${user.id}/${user.avatar}.png`
+        : DEFAULT_AVATAR;
+
+    document.getElementById("modal-avatar").src = avatarUrl;
+    document.getElementById("modal-name").textContent = name;
+    document.getElementById("modal-tag").textContent = "@" + user.username;
+    document.getElementById("modal-dcid").textContent = user.id;
+    document.getElementById("modal-playtime").textContent = "Načítám ze serveru...";
+    document.getElementById("modal-joined").textContent = "Načítám...";
+    document.getElementById("modal-roles").innerHTML = "-";
+
+    document.getElementById("profile-modal").classList.add("open");
+
+    try {
+        const res = await fetch(`${PROTOCOL}${HOST}/api/user/${user.id}`);
+        if (res.ok) {
+            const info = await res.json();
+            document.getElementById("modal-playtime").textContent = formatPlaytime(info.minutes || 0);
+            document.getElementById("modal-joined").textContent = info.joined_at || "Nejsi na Discordu";
+            if (info.roles && info.roles.length > 0) {
+                document.getElementById("modal-roles").innerHTML = info.roles
+                    .map(r => `<span class="role-pill">${r}</span>`)
+                    .join("");
+            } else {
+                document.getElementById("modal-roles").textContent = "Žádné role";
+            }
+        } else {
+            document.getElementById("modal-playtime").textContent = "0 dní, 0 hod, 0 min";
+        }
+    } catch (e) {
+        document.getElementById("modal-playtime").textContent = "Bot se právě probouzí, zkus za chvíli";
+    }
+}
+
+function closeProfileModal() {
+    const modal = document.getElementById("profile-modal");
+    if (modal) modal.classList.remove("open");
+}
+
 function renderAuth() {
     const area = document.getElementById("auth-area");
     if (!area) return;
@@ -166,10 +236,15 @@ function renderAuth() {
             : DEFAULT_AVATAR;
 
         area.innerHTML = `
-            <div class="user-badge">
-                <img src="${avatarUrl}" alt="${name}" onerror="this.src='${DEFAULT_AVATAR}'">
-                <span>${name}</span>
-                <button onclick="logoutDiscord()" class="btn-logout" title="Odhlásit se">✕</button>
+            <div class="user-menu-wrap">
+                <div class="user-badge" onclick="toggleUserDropdown()">
+                    <img src="${avatarUrl}" alt="${name}" onerror="this.src='${DEFAULT_AVATAR}'">
+                    <span>${name} ▾</span>
+                </div>
+                <div id="user-dropdown" class="user-dropdown">
+                    <button class="dropdown-item" onclick="openProfileModal()">👤 Informace o účtu</button>
+                    <button class="dropdown-item danger" onclick="logoutDiscord()">🚪 Odhlásit se</button>
+                </div>
             </div>
         `;
     } else {
@@ -181,6 +256,7 @@ loadStatus();
 loadTeam();
 checkDiscordAuth();
 setInterval(loadStatus, 30000);
+
 window.addEventListener("DOMContentLoaded", () => {
     if (window.location.hash === "#pravidla") {
         const rulesLink = document.querySelectorAll(".nav-item")[1];

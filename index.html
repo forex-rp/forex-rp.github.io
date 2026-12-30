@@ -226,6 +226,36 @@
             </div>
         </div>
     </section>
+     <div id="profile-modal" class="modal-overlay" onclick="if(event.target===this) closeProfileModal()">
+        <div class="modal-box">
+            <button class="modal-close" onclick="closeProfileModal()">✕</button>
+            <div class="modal-header">
+                <img id="modal-avatar" src="" alt="Avatar" class="modal-avatar">
+                <div>
+                    <h3 id="modal-name">Načítám...</h3>
+                    <span id="modal-tag" class="modal-tag">@uzivatel</span>
+                </div>
+            </div>
+            <div class="modal-stats">
+                <div class="modal-stat-item">
+                    <span class="m-label">⏱️ Odehraný čas na serveru</span>
+                    <span id="modal-playtime" class="m-value">Načítám...</span>
+                </div>
+                <div class="modal-stat-item">
+                    <span class="m-label">🆔 Discord ID</span>
+                    <span id="modal-dcid" class="m-value">-</span>
+                </div>
+                <div class="modal-stat-item">
+                    <span class="m-label">📅 Na Discordu od</span>
+                    <span id="modal-joined" class="m-value">-</span>
+                </div>
+                <div class="modal-stat-item">
+                    <span class="m-label">🛡️ Role na serveru</span>
+                    <div id="modal-roles" class="modal-roles">-</div>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <section id="ateam" class="section page-section">
         <h2>A-Team</h2>
