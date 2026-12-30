@@ -368,7 +368,7 @@ function updateWLPageState() {
 
     banner.innerHTML = `Tvůj aktuální stav: <strong>${getWLStatusText(currentUserWL.status, currentUserWL.attempts)}</strong>`;
 
-    if (currentUserWL.status === "approved" || currentUserWL.status === "pending") {
+        if (!currentUserWL.is_wl_staff && (currentUserWL.status === "approved" || currentUserWL.status === "pending")) {
         btn.style.display = "none";
     } else {
         btn.style.display = "inline-block";
