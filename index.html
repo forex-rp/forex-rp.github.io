@@ -8,7 +8,7 @@
     <link rel="icon" type="image/gif" href="logo.gif">
 </head>
 <body>
-        <div class="bg-palms" aria-hidden="true">
+    <div class="bg-palms" aria-hidden="true">
         <svg class="palm palm-left" viewBox="0 0 300 400" fill="none" xmlns="http://w3.org">
             <path d="M55 400 C65 300, 85 210, 115 130" stroke="#0c2444" stroke-width="14" stroke-linecap="round"/>
             <path d="M115 130 C70 95, 25 110, 0 145 C35 125, 75 120, 115 130 Z" fill="#0e2c52"/>
@@ -28,23 +28,27 @@
             <path d="M185 130 C155 155, 135 195, 135 240 C150 200, 165 165, 185 130 Z" fill="#081a33"/>
         </svg>
     </div>
+
     <nav class="navbar">
         <a href="#" class="logo" onclick="showPage('domu', document.querySelector('.nav-item')); return false;">
-            <img src="logo.gif" alt="Forex RP Logo" class="nav-logo" onerror="this.style.display='none'">
+            <img src="logo.gif" alt="Forex RP Logo" class="nav-logo">
             <span>FOREX <span class="ice-text">RP</span></span>
         </a>
         <div class="nav-links">
             <a href="#" class="nav-item active" onclick="showPage('domu', this); return false;">Domů</a>
             <a href="#" class="nav-item" onclick="showPage('pravidla', this); return false;">Pravidla</a>
             <a href="#" class="nav-item" onclick="showPage('ateam', this); return false;">A-Team</a>
+            <div id="auth-area" class="auth-area">
+                <button onclick="loginWithDiscord()" class="btn-dc-login">Přihlásit se</button>
+            </div>
         </div>
     </nav>
 
     <header id="domu" class="hero page-section active">
-        <div class="hero-banner-wrap" id="banner-wrap">
-            <img src="banner.gif" alt="Forex RP Banner" class="hero-banner" onerror="document.getElementById('banner-wrap').style.display='none'; document.getElementById('hero-logo-img').style.marginTop='0';">
+        <div class="hero-banner-wrap">
+            <img src="banner.gif" alt="Forex RP Banner" class="hero-banner">
         </div>
-        <img src="logo.gif" id="hero-logo-img" alt="Forex RP" class="hero-logo" onerror="this.style.display='none'">
+        <img src="logo.gif" alt="Forex RP" class="hero-logo">
 
         <h1>Vítej na <span>Forex RP</span></h1>
         <p>Český a slovenský FiveM server zaměřený na kvalitní roleplay a aktivní komunitu.</p>

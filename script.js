@@ -4,6 +4,11 @@ const HOST = "muj-dc-bot" + ".onrender.com";
 const STATUS_URL = "https://muj-dc-bot.onrender.com/api/status.json";
 const TEAM_URL = "https://muj-dc-bot.onrender.com/api/team.json";
 
+const DISCORD_CLIENT_ID = "1566499241852018872";
+const REDIRECT_URI = window.location.origin + window.location.pathname;
+const DC_API = PROTOCOL + "discord.com";
+const DC_CDN = PROTOCOL + "cdn." + "discordapp.com";
+
 const DEFAULT_AVATAR = "";
 
 function showPage(pageId, linkEl) {
@@ -104,6 +109,75 @@ function copyF8() {
     }, 2000);
 }
 
+function loginWithDiscord() {
+    const authUrl = DC_API + "/oauth2/authorize?client_id=" + DISCORD_CLIENT_ID +
+        "&redirect_uri=" + encodeURIComponent(REDIRECT_URI) +
+        "&response_type=token&scope=identify";
+    window.location.href = authUrl;
+}
+
+function logoutDiscord() {
+    localStorage.removeItem("dc_token");
+    localStorage.removeItem("dc_user");
+    renderAuth();
+}
+
+async function checkDiscordAuth() {
+    const hash = window.location.hash;
+    if (hash.includes("access_token=")) {
+        const params = new URLSearchParams(hash.substring(1));
+        const token = params.get("access_token");
+        if (token) {
+            localStorage.setItem("dc_token", token);
+            history.replaceState(null, "", window.location.pathname);
+        }
+    }
+
+    const savedToken = localStorage.getItem("dc_token");
+    if (savedToken) {
+        try {
+            const res = await fetch(DC_API + "/api/users/@me", {
+                headers: { Authorization: "Bearer " + savedToken }
+            });
+            if (res.ok) {
+                const user = await res.json();
+                localStorage.setItem("dc_user", JSON.stringify(user));
+            } else {
+                logoutDiscord();
+                return;
+            }
+        } catch (e) {
+            console.error("Chyba DC auth:", e);
+        }
+    }
+    renderAuth();
+}
+
+function renderAuth() {
+    const area = document.getElementById("auth-area");
+    if (!area) return;
+
+    const userJson = localStorage.getItem("dc_user");
+    if (userJson) {
+        const user = JSON.parse(userJson);
+        const name = user.global_name || user.username;
+        const avatarUrl = user.avatar
+            ? `${DC_CDN}/avatars/${user.id}/${user.avatar}.png`
+            : DEFAULT_AVATAR;
+
+        area.innerHTML = `
+            <div class="user-badge">
+                <img src="${avatarUrl}" alt="${name}" onerror="this.src='${DEFAULT_AVATAR}'">
+                <span>${name}</span>
+                <button onclick="logoutDiscord()" class="btn-logout" title="Odhlásit se">✕</button>
+            </div>
+        `;
+    } else {
+        area.innerHTML = `<button onclick="loginWithDiscord()" class="btn-dc-login">Přihlásit se</button>`;
+    }
+}
+
 loadStatus();
 loadTeam();
+checkDiscordAuth();
 setInterval(loadStatus, 30000);
