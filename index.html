@@ -39,7 +39,7 @@
             <a href="#" class="nav-item" onclick="showPage('pravidla', this); return false;">Pravidla</a>
             <a href="#" class="nav-item" onclick="showPage('whitelist', this); return false;">Whitelist</a>
             <a href="#" class="nav-item" onclick="showPage('ateam', this); return false;">A-Team</a>
-            <a href="#" id="nav-vedeni" class="nav-item" style="display:none; color:#38bdf8;" onclick="showPage('vedeni', this); loadAdminWL(); return false;">🛡️ Vedení</a>
+            <a href="#" id="nav-vedeni" class="nav-item" style="display:none; color:#38bdf8;" onclick="showPage('vedeni', this); switchAdminTab('wl'); return false;">🛡️ Vedení</a>
             <div id="auth-area" class="auth-area">
                 <button onclick="loginWithDiscord()" class="btn-dc-login">Přihlásit se</button>
             </div>
@@ -72,7 +72,7 @@
 
         <div class="buttons">
             <a href="fivem://connect/85.239.155.118:30120" class="btn primary">🚀 Připojit se na server</a>
-            <a href="https://discord.gg" target="_blank" class="btn discord">💬 Připojit se na Discord</a>
+            <a href="https://discord.gg/Km7BcJedAs" target="_blank" class="btn discord">💬 Připojit se na Discord</a>
         </div>
 
         <div class="f8-box" onclick="copyF8()">
@@ -263,9 +263,26 @@
     </section>
 
     <section id="vedeni" class="section page-section">
-        <h2>🛡️ Vedení – Žádosti o Whitelist</h2>
-        <div id="admin-wl-list" class="wl-admin-grid">
-            <p class="loading-text">Načítám čekající žádosti o Whitelist...</p>
+        <h2>🛡️ Vedení</h2>
+
+        <div class="rules-filter" style="margin-bottom:25px;">
+            <button id="tab-btn-wl" class="filter-btn active" onclick="switchAdminTab('wl')">📝 Žádosti o Whitelist</button>
+            <button id="tab-btn-users" class="filter-btn" onclick="switchAdminTab('users')">📁 Přihlášení uživatelé</button>
+        </div>
+
+        <div id="admin-tab-wl">
+            <div id="admin-wl-list" class="wl-admin-grid">
+                <p class="loading-text">Načítám čekající žádosti o Whitelist...</p>
+            </div>
+        </div>
+
+        <div id="admin-tab-users" style="display:none;">
+            <div style="max-width:900px; margin:0 auto 18px;">
+                <input type="text" id="admin-user-search" class="wl-textarea" style="min-height:44px; resize:none;" placeholder="🔍 Hledat uživatele podle jména nebo Discord ID..." oninput="filterAdminUsers()">
+            </div>
+            <div id="admin-users-list" class="wl-admin-grid">
+                <p class="loading-text">Načítám přihlášené uživatele...</p>
+            </div>
         </div>
     </section>
 

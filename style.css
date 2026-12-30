@@ -692,6 +692,7 @@ body {
     height: 44px;
     border-radius: 50%;
     border: 2px solid #38bdf8;
+    object-fit: cover;
 }
 
 .wl-app-details {

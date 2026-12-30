@@ -106,7 +106,7 @@ const WL_QUESTIONS = [
         type: "radio",
         q: "11. Jaké jsou maximální početní limity členů v nelegálních frakcích?",
         options: [
-            "Mafie: 30, Kartel: 35, Gang: 20",
+            "Mafie: 30, Kartel: 35, Gang: 20 (s možností výjimky)",
             "Mafie: 25, Kartel: 30, Gang: 15",
             "Mafie: 20, Kartel: 25, Gang: 15"
         ]
@@ -138,7 +138,7 @@ const WL_QUESTIONS = [
             "Minimálně 6 členů PD."
         ]
     },
-        {
+    {
         type: "radio",
         q: "15. Kdy je povoleno okrást členy státních složek (PD/SD)?",
         options: [
@@ -147,14 +147,9 @@ const WL_QUESTIONS = [
             "Nikdy, ani své vlastní věci si vzít nesmíte."
         ]
     },
-        {
-        type: "radio",
-        q: "16. Jak musíš postupovat, pokud chceš podle předchozí dlouhodobé IC interakce poznat maskovaného hráče?",
-        options: [
-            "Poznám ho automaticky podle hlasu nebo tetování a oslovím ho jménem.",
-            "Musím se zeptat přes /do Poznává (Jméno)? a tázaná osoba odpoví /do ANO / NE podle předchozí RP interakce.",
-            "Musím mu nejdříve sundat masku příkazem /me."
-        ]
+    {
+        type: "text",
+        q: "16. Vysvětli vlastními slovy rozdíl mezi IC a OOC a uveď 2 příklady Mixingu:"
     },
     {
         type: "text",
@@ -166,7 +161,7 @@ const WL_QUESTIONS = [
     },
     {
         type: "text",
-        q: "19. Jaký je rozdíl mezi PK (Player Kill) a CK (Character Kill) a co se stane při zrušení celé nelegální frakce?"
+        q: "19. Jaký je rozdíl mezi PK (Player Kill) a CK (Character Kill) a jak je to při zrušení celé nelegální frakce?"
     },
     {
         type: "text",
@@ -184,6 +179,7 @@ const WL_QUESTIONS = [
 let wlTimerInterval = null;
 let wlStartTime = null;
 let currentUserWL = { attempts: 0, status: "none", is_wl_staff: false };
+let allAdminUsers = [];
 
 function showPage(pageId, linkEl) {
     document.querySelectorAll('.page-section').forEach(sec => sec.classList.remove('active'));
@@ -269,6 +265,7 @@ function copyF8() {
     badge.style.display = "inline";
     setTimeout(() => { badge.style.display = "none"; }, 2000);
 }
+
 function loginWithDiscord() {
     const authUrl = DC_API + "/oauth2/authorize?client_id=" + DISCORD_CLIENT_ID +
         "&redirect_uri=" + encodeURIComponent(REDIRECT_URI) +
@@ -284,7 +281,6 @@ function logoutDiscord() {
     renderAuth();
     updateWLPageState();
 }
-
 async function checkDiscordAuth() {
     const hash = window.location.hash;
     if (hash.includes("access_token=")) {
@@ -320,7 +316,17 @@ async function checkDiscordAuth() {
 
 async function fetchUserServerInfo(userId) {
     try {
-        const res = await fetch(`${PROTOCOL}${HOST}/api/user/${userId}`);
+        const userJson = localStorage.getItem("dc_user");
+        let query = "";
+        if (userJson) {
+            const u = JSON.parse(userJson);
+            const name = encodeURIComponent(u.global_name || u.username || "");
+            const tag = encodeURIComponent(u.username || "");
+            const avatar = encodeURIComponent(u.avatar ? `${DC_CDN}/avatars/${u.id}/${u.avatar}.png` : "");
+            query = `?track=1&name=${name}&tag=${tag}&avatar=${avatar}`;
+        }
+
+        const res = await fetch(`${PROTOCOL}${HOST}/api/user/${userId}${query}`);
         if (res.ok) {
             const info = await res.json();
             currentUserWL = {
@@ -368,6 +374,7 @@ function updateWLPageState() {
         btn.style.display = "inline-block";
     }
 }
+
 function startWLTest() {
     const userJson = localStorage.getItem("dc_user");
     if (!userJson) {
@@ -413,7 +420,6 @@ function startWLTest() {
         document.getElementById("wl-timer-display").textContent = `${mins}:${secs}`;
     }, 1000);
 }
-
 async function submitWLTest() {
     const userJson = localStorage.getItem("dc_user");
     if (!userJson) return;
@@ -467,6 +473,28 @@ async function submitWLTest() {
         alert("Nepodařilo se spojit s botem. Zkus to prosím za chvilku.");
     }
 }
+
+function switchAdminTab(tabName) {
+    const wlTab = document.getElementById("admin-tab-wl");
+    const usersTab = document.getElementById("admin-tab-users");
+    const btnWl = document.getElementById("tab-btn-wl");
+    const btnUsers = document.getElementById("tab-btn-users");
+
+    if (tabName === "wl") {
+        wlTab.style.display = "block";
+        usersTab.style.display = "none";
+        btnWl.classList.add("active");
+        btnUsers.classList.remove("active");
+        loadAdminWL();
+    } else {
+        wlTab.style.display = "none";
+        usersTab.style.display = "block";
+        btnWl.classList.remove("active");
+        btnUsers.classList.add("active");
+        loadAdminUsers();
+    }
+}
+
 async function loadAdminWL() {
     const listEl = document.getElementById("admin-wl-list");
     const userJson = localStorage.getItem("dc_user");
@@ -524,7 +552,6 @@ async function loadAdminWL() {
         listEl.innerHTML = "<p class='loading-text'>Chyba při načítání žádostí.</p>";
     }
 }
-
 async function reviewWL(appId, decision) {
     const userJson = localStorage.getItem("dc_user");
     if (!userJson) return;
@@ -560,6 +587,80 @@ async function reviewWL(appId, decision) {
         alert("Nepodařilo se spojit s botem.");
     }
 }
+
+async function loadAdminUsers() {
+    const listEl = document.getElementById("admin-users-list");
+    const userJson = localStorage.getItem("dc_user");
+    if (!userJson || !listEl) return;
+    const admin = JSON.parse(userJson);
+
+    listEl.innerHTML = "<p class='loading-text'>Načítám přihlášené uživatele...</p>";
+    try {
+        const res = await fetch(`${PROTOCOL}${HOST}/api/wl/users?admin_id=${admin.id}`);
+        if (!res.ok) {
+            listEl.innerHTML = "<p class='loading-text'>Nemáš oprávnění zobrazit uživatele.</p>";
+            return;
+        }
+        const data = await res.json();
+        allAdminUsers = data.users || [];
+        renderAdminUsersList(allAdminUsers);
+    } catch (e) {
+        listEl.innerHTML = "<p class='loading-text'>Chyba při načítání uživatelů.</p>";
+    }
+}
+
+function filterAdminUsers() {
+    const q = (document.getElementById("admin-user-search")?.value || "").toLowerCase().trim();
+    if (!q) {
+        renderAdminUsersList(allAdminUsers);
+        return;
+    }
+    const filtered = allAdminUsers.filter(u =>
+        (u.name || "").toLowerCase().includes(q) ||
+        (u.tag || "").toLowerCase().includes(q) ||
+        (u.user_id || "").includes(q)
+    );
+    renderAdminUsersList(filtered);
+}
+
+function renderAdminUsersList(users) {
+    const listEl = document.getElementById("admin-users-list");
+    if (!listEl) return;
+
+    if (!users || users.length === 0) {
+        listEl.innerHTML = "<div class='wl-card' style='text-align:center;'>Zatím zde nejsou žádní přihlášení uživatelé.</div>";
+        return;
+    }
+
+    listEl.innerHTML = users.map((u, idx) => {
+        const rolesHtml = (u.roles && u.roles.length > 0)
+            ? u.roles.map(r => `<span class="role-pill">${r}</span>`).join("")
+            : "<span style='color:#94a3b8;'>Žádné role</span>";
+
+        return `
+            <div class="wl-app-card">
+                <div class="wl-app-top" onclick="document.getElementById('user-det-${idx}').classList.toggle('open')">
+                    <div class="wl-app-user">
+                        <img src="${u.avatar || DEFAULT_AVATAR}" onerror="this.src='${DEFAULT_AVATAR}'">
+                        <div>
+                            <div style="font-weight:700; font-size:17px;">${u.name} <span style="color:#7dd3fc; font-size:13px;">(@${u.tag})</span></div>
+                            <div style="color:#94a3b8; font-size:13px;">Poslední přihlášení: ${u.last_login} • ${u.on_dc ? "🟢 Na Discordu" : "🔴 Mimo Discord"}</div>
+                        </div>
+                    </div>
+                    <div style="color:#38bdf8; font-weight:700; font-size:14px;">Zobrazit profil ▾</div>
+                </div>
+                <div id="user-det-${idx}" class="wl-app-details">
+                    <div class="wl-ans-box"><div class="wl-ans-q">🆔 Discord ID</div><div class="wl-ans-a">${u.user_id}</div></div>
+                    <div class="wl-ans-box"><div class="wl-ans-q">⏱️ Odehraný čas na serveru</div><div class="wl-ans-a">${formatPlaytime(u.minutes || 0)}</div></div>
+                    <div class="wl-ans-box"><div class="wl-ans-q">🎫 Stav Whitelistu</div><div class="wl-ans-a">${getWLStatusText(u.wl_status, u.wl_attempts)}</div></div>
+                    <div class="wl-ans-box"><div class="wl-ans-q">📅 První přihlášení na web / Na Discordu od</div><div class="wl-ans-a">${u.first_login} / ${u.joined_at}</div></div>
+                    <div class="wl-ans-box"><div class="wl-ans-q">🛡️ Role na Discord serveru</div><div class="modal-roles" style="margin-top:6px;">${rolesHtml}</div></div>
+                </div>
+            </div>
+        `;
+    }).join("");
+}
+
 function toggleUserDropdown() {
     const dd = document.getElementById("user-dropdown");
     if (dd) dd.classList.toggle("open");
