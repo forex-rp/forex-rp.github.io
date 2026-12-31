@@ -250,7 +250,10 @@
                 <div class="wl-timer">⏱️ Čas: <span id="wl-timer-display">00:00</span></div>
             </div>
             <div id="wl-questions-container"></div>
-            <div style="text-align:center; margin-top:25px;">
+                        <div style="text-align:center; margin-top:25px;">
+                <p style="font-size:13px; color:#94a3b8; margin-bottom:14px;">
+                    Odesláním žádosti bereš na vědomí <a href="#" onclick="document.getElementById('gdpr-modal').classList.add('open'); return false;" style="color:#7dd3fc; text-decoration:underline;">Zásady ochrany osobních údajů (GDPR)</a>.
+                </p>
                 <button class="btn primary" onclick="submitWLTest()" style="border:none; cursor:pointer; font-size:16px;">✅ Dokončit a odeslat žádost</button>
             </div>
         </div>
@@ -328,9 +331,27 @@
         </div>
     </div>
 
-    <footer>
+        <footer>
         <p>&copy; 2026 Forex RP • Všechna práva vyhrazena</p>
+        <p style="margin-top:6px;">
+            <a href="#" onclick="document.getElementById('gdpr-modal').classList.add('open'); return false;" style="color:#7dd3fc; text-decoration:underline; font-size:13px;">Zásady ochrany osobních údajů (GDPR)</a>
+        </p>
+        <p style="font-size:12px; color:#475569; margin-top:6px;">Forex RP není nijak spojen se společnostmi Rockstar Games, Take-Two Interactive ani Cfx.re.</p>
     </footer>
+
+    <div id="gdpr-modal" class="modal-overlay" onclick="if(event.target===this) this.classList.remove('open')">
+        <div class="modal-box" style="max-width:580px; text-align:left; max-height:85vh; overflow-y:auto;">
+            <button class="modal-close" onclick="document.getElementById('gdpr-modal').classList.remove('open')">✕</button>
+            <h3 style="color:#38bdf8; margin-bottom:14px;">🛡️ Zásady ochrany osobních údajů (GDPR)</h3>
+            <div style="color:#cbd5e1; font-size:14px; line-height:1.6; display:flex; flex-direction:column; gap:10px;">
+                <p><strong>1. Správce údajů:</strong> Vedení komunitního herního serveru <strong>Forex RP</strong> (kontakt přes ticket na našem oficiálním Discord serveru).</p>
+                <p><strong>2. Jaké údaje zpracováváme:</strong> Při přihlášení přes Discord OAuth2, hraní na FiveM serveru nebo vyplnění Whitelist testu ukládáme pouze technické a herní údaje: Discord ID, přezdívku (@tag), profilový obrázek, role na Discordu, odehraný čas ve hře, datum přihlášení na web a vaše odpovědi z Whitelist formuláře. Neukládáme žádná hesla, e-maily ani platební údaje.</p>
+                <p><strong>3. Účel zpracování:</strong> Údaje slouží výhradně pro ověření identity hráče, vyhodnocení Whitelist žádosti, automatické přidělení herních rolí a zobrazení herních statistik (odehraný čas).</p>
+                <p><strong>4. Zabezpečení a doba uložení:</strong> K údajům mají přístup pouze pověření členové vedení serveru (A-Team). Údaje jsou uchovávány po dobu vašeho působení na projektu Forex RP a nejsou předávány třetím stranám ani využívány k marketingu.</p>
+                <p><strong>5. Vaše práva:</strong> Jako hráč máte právo požádat o výpis nebo trvalé smazání svých uložených dat z databáze serveru – stačí si otevřít ticket na našem Discord serveru.</p>
+            </div>
+        </div>
+    </div>
 
     <script src="script.js"></script>
 </body>
