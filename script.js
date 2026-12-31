@@ -540,9 +540,10 @@ async function loadAdminWL() {
                     </div>
                     <div id="app-det-${index}" class="wl-app-details">
                         ${ansHtml}
-                        <div class="wl-admin-actions">
+                                                <div class="wl-admin-actions">
                             <button class="btn-approve" onclick="reviewWL('${app.id}', 'approve')">✅ Udělit Whitelist</button>
                             <button class="btn-reject" onclick="reviewWL('${app.id}', 'reject')">❌ Zamítnout</button>
+                            <button class="btn-reject" style="background:#475569;" onclick="reviewWL('${app.id}', 'delete')">🗑️ Smazat žádost</button>
                         </div>
                     </div>
                 </div>
@@ -552,6 +553,7 @@ async function loadAdminWL() {
         listEl.innerHTML = "<p class='loading-text'>Chyba při načítání žádostí.</p>";
     }
 }
+
 async function reviewWL(appId, decision) {
     const userJson = localStorage.getItem("dc_user");
     if (!userJson) return;
@@ -560,8 +562,10 @@ async function reviewWL(appId, decision) {
     let reason = "";
     if (decision === "reject") {
         reason = prompt("Zadej důvod zamítnutí (nebo nech prázdné):") || "";
-    } else {
+    } else if (decision === "approve") {
         if (!confirm("Opravdu chceš tomuto hráči udělit Whitelist a přidělit roli na Discordu?")) return;
+    } else if (decision === "delete") {
+        if (!confirm("Opravdu chceš tuto žádost jen smazat (bez přidělení role a bez odeslání DM)?")) return;
     }
 
     try {
@@ -579,7 +583,13 @@ async function reviewWL(appId, decision) {
         if (res.ok && data.ok) {
             const card = document.getElementById(`app-card-${appId}`);
             if (card) card.remove();
-            alert(decision === "approve" ? "✅ Whitelist udělen, role přidělena a DM odeslána!" : "❌ Žádost zamítnuta a hráč informován v DM.");
+            if (decision === "approve") {
+                alert("✅ Whitelist udělen, role přidělena a DM odeslána!");
+            } else if (decision === "reject") {
+                alert("❌ Žádost zamítnuta a hráč informován v DM.");
+            } else {
+                alert("🗑️ Žádost byla smazána.");
+            }
         } else {
             alert(data.error || "Chyba při vyhodnocování.");
         }
