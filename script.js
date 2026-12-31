@@ -638,7 +638,7 @@ function renderAdminUsersList(users) {
             : "<span style='color:#94a3b8;'>Žádné role</span>";
 
         return `
-            <div class="wl-app-card">
+            <div class="wl-app-card" id="admin-user-card-${u.user_id}">
                 <div class="wl-app-top" onclick="document.getElementById('user-det-${idx}').classList.toggle('open')">
                     <div class="wl-app-user">
                         <img src="${u.avatar || DEFAULT_AVATAR}" onerror="this.src='${DEFAULT_AVATAR}'">
@@ -655,10 +655,45 @@ function renderAdminUsersList(users) {
                     <div class="wl-ans-box"><div class="wl-ans-q">🎫 Stav Whitelistu</div><div class="wl-ans-a">${getWLStatusText(u.wl_status, u.wl_attempts)}</div></div>
                     <div class="wl-ans-box"><div class="wl-ans-q">📅 První přihlášení na web / Na Discordu od</div><div class="wl-ans-a">${u.first_login} / ${u.joined_at}</div></div>
                     <div class="wl-ans-box"><div class="wl-ans-q">🛡️ Role na Discord serveru</div><div class="modal-roles" style="margin-top:6px;">${rolesHtml}</div></div>
+                    <div class="wl-admin-actions">
+                        <button class="btn-reject" onclick="deleteAdminUser('${u.user_id}', '${u.name.replace(/'/g, "\\'")}')">🗑️ Smazat údaje uživatele (GDPR)</button>
+                    </div>
                 </div>
             </div>
         `;
     }).join("");
+}
+
+async function deleteAdminUser(targetUserId, targetName) {
+    const userJson = localStorage.getItem("dc_user");
+    if (!userJson) return;
+    const admin = JSON.parse(userJson);
+
+    if (!confirm(`Opravdu chceš trvale smazat všechny uložené údaje uživatele ${targetName} (záznam z webu, Whitelist historii i odehraný čas)?`)) {
+        return;
+    }
+
+    try {
+        const res = await fetch(`${PROTOCOL}${HOST}/api/wl/users/delete`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                admin_id: admin.id,
+                user_id: targetUserId
+            })
+        });
+        const data = await res.json();
+        if (res.ok && data.ok) {
+            allAdminUsers = allAdminUsers.filter(u => u.user_id !== targetUserId);
+            const card = document.getElementById(`admin-user-card-${targetUserId}`);
+            if (card) card.remove();
+            alert(`✅ Veškeré uložené údaje uživatele ${targetName} byly trvale smazány.`);
+        } else {
+            alert(data.error || "Chyba při mazání údajů uživatele.");
+        }
+    } catch (e) {
+        alert("Nepodařilo se spojit s botem.");
+    }
 }
 
 function toggleUserDropdown() {
