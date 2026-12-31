@@ -252,7 +252,7 @@
             <div id="wl-questions-container"></div>
                         <div style="text-align:center; margin-top:25px;">
                 <p style="font-size:13px; color:#94a3b8; margin-bottom:14px;">
-                    Odesláním žádosti bereš na vědomí <a href="#" onclick="document.getElementById('gdpr-modal').classList.add('open'); return false;" style="color:#7dd3fc; text-decoration:underline;">Zásady ochrany osobních údajů (GDPR)</a>.
+                            Odesláním žádosti bereš na vědomí <a href="#" onclick="showPage('gdpr', null); return false;" style="color:#7dd3fc; text-decoration:underline;">Zásady ochrany osobních údajů (GDPR)</a>.
                 </p>
                 <button class="btn primary" onclick="submitWLTest()" style="border:none; cursor:pointer; font-size:16px;">✅ Dokončit a odeslat žádost</button>
             </div>
@@ -331,27 +331,107 @@
         </div>
     </div>
 
-        <footer>
+    <section id="gdpr" class="section page-section">
+        <div style="max-width:860px; margin:0 auto;">
+            <div style="margin-bottom:20px;">
+                <a href="#" onclick="showPage('domu', document.querySelector('.nav-item')); return false;" class="filter-btn" style="text-decoration:none; display:inline-block;">← Zpět na hlavní stránku</a>
+            </div>
+
+            <div class="wl-card" style="max-width:100%;">
+                <div style="display:inline-block; background:rgba(56,189,248,0.12); border:1px solid rgba(56,189,248,0.35); color:#7dd3fc; padding:5px 14px; border-radius:20px; font-size:13px; font-weight:600; margin-bottom:18px;">
+                    Aktualizováno: 31. prosince 2026
+                </div>
+
+                <h2 style="text-align:left; margin-bottom:14px;">Zásady ochrany osobních údajů</h2>
+                <p style="color:#cbd5e1; margin-bottom:28px;">
+                    Tento dokument popisuje, jak herní projekt <strong>Forex RP</strong> (provozovatel webových stránek <strong>forex-rp.github.io</strong>, Discord bota a herního FiveM serveru) nakládá s údaji hráčů a návštěvníků v souladu s nařízením Evropského parlamentu a Rady (EU) 2016/679 (GDPR) a zákonem č. 110/2019 Sb., o zpracování osobních údajů.
+                </p>
+
+                <h3 style="color:#38bdf8; font-size:20px; margin-bottom:12px;">1. Kdo údaje spravuje</h3>
+                <div style="background:rgba(5,12,26,0.8); border:1px solid rgba(56,189,248,0.25); border-radius:12px; overflow:hidden; margin-bottom:28px;">
+                    <div style="display:flex; justify-content:space-between; padding:12px 18px; border-bottom:1px solid rgba(56,189,248,0.15); flex-wrap:wrap; gap:8px;">
+                        <span style="color:#94a3b8; font-weight:600;">Provozovatel</span>
+                        <span style="color:#ffffff; font-weight:600;">Vedení herního serveru Forex RP</span>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; padding:12px 18px; border-bottom:1px solid rgba(56,189,248,0.15); flex-wrap:wrap; gap:8px;">
+                        <span style="color:#94a3b8; font-weight:600;">Webové rozhraní</span>
+                        <span style="color:#38bdf8;">forex-rp.github.io</span>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; padding:12px 18px; flex-wrap:wrap; gap:8px;">
+                        <span style="color:#94a3b8; font-weight:600;">Oficiální kontakt</span>
+                        <span style="color:#7dd3fc;">Ticket systém na oficiálním Discordu Forex RP</span>
+                    </div>
+                </div>
+
+                <h3 style="color:#38bdf8; font-size:20px; margin-bottom:12px;">2. Rozsah evidovaných údajů</h3>
+                <p style="color:#cbd5e1; margin-bottom:14px;">Evidence dat probíhá pouze v nezbytném rozsahu podle toho, jaké části projektu využíváte:</p>
+
+                <div class="wl-ans-box" style="margin-bottom:14px;">
+                    <div class="wl-ans-q" style="font-size:15px; margin-bottom:8px;">2.1 Přihlášení přes Discord (OAuth2)</div>
+                    <ul style="color:#cbd5e1; font-size:14px; padding-left:18px; line-height:1.7;">
+                        <li><strong>Discord ID</strong> (jedinečný číselný identifikátor účtu)</li>
+                        <li><strong>Uživatelské a zobrazované jméno</strong> (@tag)</li>
+                        <li><strong>Profilový obrázek</strong> (avatar) a přehled rolí na našem Discord serveru</li>
+                        <li><strong>Čas prvního a posledního přihlášení</strong> do webového rozhraní</li>
+                    </ul>
+                    <p style="color:#94a3b8; font-size:13px; margin-top:6px;"><em>Poznámka: Web nepožaduje ani neukládá vaši e-mailovou adresu ani přístupové heslo.</em></p>
+                </div>
+
+                <div class="wl-ans-box" style="margin-bottom:14px;">
+                    <div class="wl-ans-q" style="font-size:15px; margin-bottom:8px;">2.2 Whitelist zkouška</div>
+                    <ul style="color:#cbd5e1; font-size:14px; padding-left:18px; line-height:1.7;">
+                        <li><strong>Vyplněné odpovědi</strong> z testu ověřujícího znalost pravidel</li>
+                        <li><strong>Čas odeslání</strong> a celková doba vypracování formuláře</li>
+                        <li><strong>Počet pokusů</strong> a výsledek vyhodnocení členem A-Teamu</li>
+                    </ul>
+                </div>
+
+                <div class="wl-ans-box" style="margin-bottom:28px;">
+                    <div class="wl-ans-q" style="font-size:15px; margin-bottom:8px;">2.3 Hraní na FiveM serveru</div>
+                    <ul style="color:#cbd5e1; font-size:14px; padding-left:18px; line-height:1.7;">
+                        <li><strong>Herní identifikátory</strong> – Discord ID, CFX/Rockstar License, Steam ID a FiveM ID</li>
+                        <li><strong>Síťová adresa (IP)</strong> – zpracovávána technicky na straně serveru k ochraně proti útokům a obcházení banů</li>
+                        <li><strong>Herní statistiky a logy</strong> – odehraný čas na serveru, záznamy připojení/odpojení a herní akce pro řešení reportů a dodržování pravidel</li>
+                    </ul>
+                </div>
+
+                <h3 style="color:#38bdf8; font-size:20px; margin-bottom:12px;">3. Právní důvod a účel zpracování</h3>
+                <div class="wl-ans-box" style="margin-bottom:14px;">
+                    <div class="wl-ans-q" style="font-size:15px; margin-bottom:6px;">3.1 Zajištění chodu služby (čl. 6 odst. 1 písm. b) GDPR)</div>
+                    <p style="color:#cbd5e1; font-size:14px;">Údaje jsou nutné pro přihlášení do uživatelského menu, vyhodnocení Whitelistu, automatické přidělení rolí na Discordu a umožnění přístupu na herní server.</p>
+                </div>
+                <div class="wl-ans-box" style="margin-bottom:28px;">
+                    <div class="wl-ans-q" style="font-size:15px; margin-bottom:6px;">3.2 Oprávněný zájem provozovatele (čl. 6 odst. 1 písm. f) GDPR)</div>
+                    <p style="color:#cbd5e1; font-size:14px;">Ochrana komunity, zabezpečení serverové infrastruktury, prevence podvodů a vymáhání platných banů či pravidel serveru.</p>
+                </div>
+
+                <h3 style="color:#38bdf8; font-size:20px; margin-bottom:12px;">4. Technické úložiště a soubory cookies</h3>
+                <p style="color:#cbd5e1; font-size:14px; margin-bottom:28px;">
+                    Web nevyužívá žádné reklamní, analytické ani sledovací soubory cookies třetích stran. Pro udržení vašeho přihlášení se používá pouze lokální úložiště prohlížeče (<strong>localStorage</strong>), které se automaticky vymaže po kliknutí na tlačítko <em>Odhlásit se</em>. Údaje nejsou předávány žádným externím firmám ani využívány k marketingu.
+                </p>
+
+                <h3 style="color:#38bdf8; font-size:20px; margin-bottom:12px;">5. Práva hráčů a žádost o výmaz</h3>
+                <ul style="color:#cbd5e1; font-size:14px; padding-left:18px; line-height:1.8; margin-bottom:18px;">
+                    <li><strong>Právo na přístup a opravu:</strong> Kdykoliv si můžete zkontrolovat své evidované údaje v profilu na webu nebo požádat o jejich upřesnění.</li>
+                    <li><strong>Právo na výmaz („být zapomenut“):</strong> Můžete požádat o trvalé smazání svých údajů z databáze webu a Whitelistu, pokud jejich dalšímu uchování nebrání oprávněný zájem (např. evidence aktivního trestu/banu).</li>
+                    <li><strong>Právo na omezení zpracování a námitku:</strong> Za podmínek GDPR máte právo vznést námitku proti zpracování nebo podat stížnost u dozorového úřadu (<a href="https://uoou.gov.cz" target="_blank" style="color:#38bdf8;">Úřad pro ochranu osobních údajů</a>).</li>
+                </ul>
+
+                <div style="background:rgba(56,189,248,0.08); border-left:3px solid #38bdf8; padding:14px 18px; border-radius:8px;">
+                    <div style="font-weight:700; color:#ffffff; margin-bottom:4px;">📩 Jak uplatnit svá práva?</div>
+                    <p style="color:#cbd5e1; font-size:14px;">Pro výpis nebo smazání vašich uložených dat si stačí otevřít <strong>ticket na našem oficiálním Discord serveru</strong> – pověřený člen vedení vaši žádost obratem vyřídí.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
         <p>&copy; 2026 Forex RP • Všechna práva vyhrazena</p>
         <p style="margin-top:6px;">
-            <a href="#" onclick="document.getElementById('gdpr-modal').classList.add('open'); return false;" style="color:#7dd3fc; text-decoration:underline; font-size:13px;">Zásady ochrany osobních údajů (GDPR)</a>
+            <a href="#" onclick="showPage('gdpr', null); return false;" style="color:#7dd3fc; text-decoration:underline; font-size:13px;">Zásady ochrany osobních údajů (GDPR)</a>
         </p>
         <p style="font-size:12px; color:#475569; margin-top:6px;">Forex RP není nijak spojen se společnostmi Rockstar Games, Take-Two Interactive ani Cfx.re.</p>
     </footer>
-
-    <div id="gdpr-modal" class="modal-overlay" onclick="if(event.target===this) this.classList.remove('open')">
-        <div class="modal-box" style="max-width:580px; text-align:left; max-height:85vh; overflow-y:auto;">
-            <button class="modal-close" onclick="document.getElementById('gdpr-modal').classList.remove('open')">✕</button>
-            <h3 style="color:#38bdf8; margin-bottom:14px;">🛡️ Zásady ochrany osobních údajů (GDPR)</h3>
-            <div style="color:#cbd5e1; font-size:14px; line-height:1.6; display:flex; flex-direction:column; gap:10px;">
-                <p><strong>1. Správce údajů:</strong> Vedení komunitního herního serveru <strong>Forex RP</strong> (kontakt přes ticket na našem oficiálním Discord serveru).</p>
-                <p><strong>2. Jaké údaje zpracováváme:</strong> Při přihlášení přes Discord OAuth2, hraní na FiveM serveru nebo vyplnění Whitelist testu ukládáme pouze technické a herní údaje: Discord ID, přezdívku (@tag), profilový obrázek, role na Discordu, odehraný čas ve hře, datum přihlášení na web a vaše odpovědi z Whitelist formuláře. Neukládáme žádná hesla, e-maily ani platební údaje.</p>
-                <p><strong>3. Účel zpracování:</strong> Údaje slouží výhradně pro ověření identity hráče, vyhodnocení Whitelist žádosti, automatické přidělení herních rolí a zobrazení herních statistik (odehraný čas).</p>
-                <p><strong>4. Zabezpečení a doba uložení:</strong> K údajům mají přístup pouze pověření členové vedení serveru (A-Team). Údaje jsou uchovávány po dobu vašeho působení na projektu Forex RP a nejsou předávány třetím stranám ani využívány k marketingu.</p>
-                <p><strong>5. Vaše práva:</strong> Jako hráč máte právo požádat o výpis nebo trvalé smazání svých uložených dat z databáze serveru – stačí si otevřít ticket na našem Discord serveru.</p>
-            </div>
-        </div>
-    </div>
 
     <script src="script.js"></script>
 </body>
