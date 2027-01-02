@@ -180,8 +180,14 @@ let wlTimerInterval = null;
 let wlStartTime = null;
 let currentUserWL = { attempts: 0, status: "none", is_wl_staff: false };
 let allAdminUsers = [];
+let isWLTestActive = false;
 
 function showPage(pageId, linkEl) {
+    if (isWLTestActive && pageId !== "whitelist" && pageId !== "gdpr") {
+        alert("⚠️ Právě vyplňuješ Whitelist test! Dokonči ho a odešli, než přejdeš na jinou stránku.");
+        return;
+    }
+
     document.querySelectorAll('.page-section').forEach(sec => sec.classList.remove('active'));
     document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
 
