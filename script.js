@@ -416,7 +416,8 @@ function startWLTest() {
     document.getElementById("wl-intro-box").style.display = "none";
     document.getElementById("wl-done-box").style.display = "none";
     document.getElementById("wl-test-box").style.display = "block";
-
+    
+    isWLTestActive = true;
     wlStartTime = Date.now();
     clearInterval(wlTimerInterval);
     wlTimerInterval = setInterval(() => {
@@ -468,6 +469,7 @@ async function submitWLTest() {
         });
         const data = await res.json();
         if (res.ok && data.ok) {
+            isWLTestActive = false;
             currentUserWL.status = "pending";
             currentUserWL.attempts = data.attempt;
             document.getElementById("wl-test-box").style.display = "none";
